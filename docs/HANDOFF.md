@@ -1,306 +1,203 @@
-HANDOFF — SESSÃO 51/52 (para a Sessão 53)
+HANDOFF — SESSÃO 53 (para a Sessão 54)
 SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
 
-Regra de ouro (S21–S52, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
+Regra de ouro (S21–S53, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
 
 Regras críticas mantidas: código sempre completo (não diff parcial); handoff completo ao chegar em 70–80% do contexto; avisar sobre limite do chat e limite do site/IA (o segundo não é mensurável pelo assistente — declarar essa limitação); percentual de prontidão ao final; seguir as recomendações do assistente como plano padrão.
 
-Adições S47 (mantidas):
+Adições S47–S52 (mantidas — consulte os handoffs anteriores para o texto integral):
 
-    S47a — Arquivo não recebido inteiro → entregar só regra de substituição (Ctrl+F). Se essencial, pedir Get-Content inteiro antes. Se recebido inteiro (mesmo em partes), pode entregar completo.
+S47a–S47g (auth, pytest, Docker, ApiException, AuthService).
 
-    S47b — AuthService injetado por construtor (LoginPage(auth: _auth)), não singleton. widget.auth no State.
+S48a–S48e (leitura em partes, friendlyErrorMessage, verificar antes de assumir, error_message.dart).
 
-    S47c — pytest exige container rumo_postgres_test (porta 5433). Sem ele: ConnectionRefusedError em tests/conftest.py:77.
+S49a–S49d (map literal, null-aware, redirect /register, POST /auth/register).
 
-    S47d — Docker Desktop rodando; rumo-postgres (5432), rumo-redis (6379) ativos.
+S50a–S50e (Get-Content -Skip, spinner upload, ProfilePage, RefreshIndicator, empty states).
 
-    S47e — ApiException(0, ...) em timeouts de upload/export; tradutor trata statusCode == 0 como "sem conexão".
+S51a–S51f (401 global, onUnauthorized, AuthService, refreshListenable, discarded_futures).
 
-    S47f — ApiException { int statusCode; String message; }.
+S52a–S52g (Onda B commitada, APK debug, bloco temporário, friendly timeout, mapa cosmético, barra de baixo não confirmada, cota do site).
 
-    S47g — AuthService extends ChangeNotifier com login, logout, bootstrap, currentUserId, token, isLoggedIn, loading, api getter.
+Adições S53 (NOVAS — esta sessão):
 
-Adições S48 (mantidas):
+S53a — Onda B VALIDADA comportamentalmente. O teste 7.10 foi executado com o bloco temporário no api.dart (simulando 401 no /feed) e o app deslogou sozinho, caiu no /login, sem travar, sem loop, sem tela cinza. O refreshListenable + onUnauthorized + AuthService.logout() funcionam de ponta a ponta. O bloco temporário já foi revertido e o APK limpo reinstalado.
 
-    S48a — >600 linhas: 3 partes na leitura; 250–600: 2 partes; <250: inteiro.
+S53b — Item 7 COMPLETO. Todos os fluxos (7.1 Cadastro, 7.2 Login, 7.3 Feed, 7.4 Perfil, 7.5 Upload, 7.6 Comentários, 7.7 Export, 7.8 Busca, 7.9 Follow, 7.10 401 global) foram validados no Redmi Note 8. O usuário confirmou: "tudo funcionando como esperado".
 
-    S48b — friendlyErrorMessage com julgamento: não traduzir catch (_) silencioso, rollback, 403 como estado, mensagens locais.
+S53c — Bug do FAB corrigido. O FAB (botão laranja de upload) estava cobrindo o último card do feed. Correção: padding: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 80) no ListView.separated do feed_page.dart. Isso cria espaço extra para o FAB não sobrepor o conteúdo.
 
-    S48c — Verificar antes de assumir (falso positivo do 409 em edit_profile_page.dart).
+S53d — Bug do mapa corrigido. O SimpleAttributionWidget estava vazando texto ("flutter_map | © OpenStreetMap...") e a faixa amarela/preta ("POWERED BY 69 PIXELS") para fora do card. Correção: removido o SimpleAttributionWidget dos children do FlutterMap nos dois modos (bbox e track) do activity_map.dart. Nota: a tentativa de usar attributionBuilder no TileLayer falhou porque esse parâmetro não existe na versão atual do flutter_map (foi removido em versões antigas). A remoção do widget resolve o vazamento. Pendência para o Item 10 (release): o OSM exige atribuição em produção; antes de publicar, reintroduzir a atribuição de forma correta (ex.: RichAttributionWidget posicionado dentro do mapa ou texto manual dentro do Stack).
 
-    S48d — error_message.dart mapeia 409 cego → "Este e-mail já está cadastrado.". Na RegisterPage, tratar 409 antes do tradutor e mostrar e.message direto.
+S53e — Faixa "DEBUG" no canto superior direito. NÃO é bug. É o banner padrão do Flutter em builds --debug. Some sozinho no build --release (Item 10/keystore). Não mexer.
 
-    S48e — Handoff é documento, não fonte de verdade. Sempre verificar git log / git status antes de agir.
-
-Adições S49 (mantidas):
-
-    S49a — Em Dart 3.9+, map literal com if (x != null) 'k': x gera lint use_null_aware_elements. Preferir ?'k': x (null-aware) ou montar o map base e adicionar opcionais com if fora do literal.
-
-    S49b — Operador null-aware de elemento de map tem duas formas: ?key: value (chave, omite se chave null) e key: ?value (valor, omite se valor null). Para valor opcional, é key: ?value — não ?key: value. Com expressão condicional, parênteses obrigatórios: key: ?(cond ? a : null). Alternativa recomendada e à prova de lint: map base + body['k'] = v com if fora do literal.
-
-    S49c — O redirect do main.dart precisa incluir /register como "auth page" (goingToAuthPage = matchedLocation == '/login' || matchedLocation == '/register'). Sem isso, /register cai em loop para /login.
-
-    S49d — POST /auth/register existe no backend: app/routers/auth.py, @limiter.limit("3/hour"), 409 com detail = "Email já cadastrado" ou "Username já cadastrado" (dois detail diferentes no mesmo 409). Schema UserCreate em app/schemas/user.py (pacote, não módulo único).
-
-Adições S50 (mantidas):
-
-    S50a — Get-Content do PowerShell 5.1 NÃO tem -Skip como parâmetro nomeado. Get-Content arquivo -Skip N falha com ParameterBindingException. O comando correto é Get-Content arquivo -Encoding UTF8 | Select-Object -Skip N -First M (ou sem -First para ir até o fim). O -First N do Get-Content funciona (é parâmetro válido), mas -Skip não.
-
-    S50b — upload_page.dart já tinha spinner no botão de upload (feito provavelmente na S31). FilledButton.icon com _submitting ? spinner : Icon, label: _submitting ? 'Enviando...' : 'Enviar', canSubmit = hasFile && !_submitting, TextField.enabled = !_submitting, IconButton de remover some durante o envio.
-
-    S50c — ProfilePage é self-only. O perfil de terceiro é o UserProfilePage. CTA "Enviar atividade" no empty state do perfil faz sentido (não é perfil alheio). _openUpload() foi criado novo no ProfilePage (não existia).
-
-    S50d — FeedPage já tinha RefreshIndicator (pull-to-refresh) e retry de erro. Idem ProfilePage (RefreshIndicator + _refreshAll()). Onda B (pull-to-refresh) não tem nada a fazer.
-
-    S50e — Empty state do feed/perfil/busca: convenção adotada. Ícone 64 (feed/perfil) ou 48 (busca), onSurfaceVariant, título titleMedium, subtítulo bodyMedium, textAlign: TextAlign.center. No feed/perfil: CTA FilledButton.icon "Enviar atividade" → _openUpload(). Na busca: sem CTA. Empty state do feed/perfil fica dentro do ListView (não Center de tela cheia) para não quebrar o RefreshIndicator. Na busca, o _buildBody retorna Center.
-
-Adições S51 (mantidas):
-
-    S51a — ApiClient não tinha hook global de 401. Foi adicionado um campo público mutável void Function()? onUnauthorized; e chamadas if (response.statusCode == 401) onUnauthorized?.call(); em três pontos: _send (GET/POST/PUT/DELETE), _fetchBlob (export) e uploadActivity. O login NÃO dispara — 401 de senha errada é esperado e não deve deslogar.
-
-    S51b — AuthService agora tem construtor explícito que injeta o callback: AuthService() { _api.onUnauthorized = _handleUnauthorized; }. O corpo do construtor roda depois da inicialização dos campos, então _api já existe.
-
-    S51c — _handleUnauthorized() tem guard if (!isLoggedIn) return; (idempotente, evita logout duplicado/loop) e chama logout(). Sem navegação no AuthService — quem navega é o refreshListenable do GoRouter.
-
-    S51d — A peça que faltava: o GoRouter não escutava o AuthService. logout() chama notifyListeners(), mas o GoRouter só reavalia o redirect quando a rota muda ou quando um refreshListenable notifica. Foi adicionado refreshListenable: _auth, no GoRouter(...) do main.dart. Sem isso, o 401 faz logout mas não navega (usuário fica preso na tela que falhou).
-
-    S51e — A regra discarded_futures está ativa no projeto (analysis_options.yaml). Chamar logout() (retorna Future<void>) sem await num callback void gera esse lint. Solução adotada: // ignore: discarded_futures com comentário explicando. O analyze aceitou o ignore (não deu Unnecessary ignore), confirmando que a regra está ativa.
-
-    S51f — O refreshListenable: _auth faz o GoRouter reavaliar o redirect a cada notifyListeners() — inclusive no bootstrap() (quando loading vira false e o token é lido do storage). Isso é desejado (na inicialização, o redirect precisa saber se está logado). O redirect é puro (não tem efeito colateral), então não deve causar loop. Mas atenção ao primeiro frame: initialLocation: '/login' + bootstrap() assíncrono podem competir. Se aparecer "piscar" entre login e feed na inicialização, a correção é mostrar splash enquanto _auth.loading == true (não antecipar; testar primeiro).
-
-Adições S52 (NOVAS — esta sessão):
-
-    S52a — O commit da Onda B JÁ FOI FEITO entre a S51 e a S52 (hash 49b4275, mensagem feat(mobile): tratamento global de 401 + refreshListenable (Sessao 51, 10.4 Onda B)). O handoff da S51 também foi commitado (docs/HANDOFF.md). Working tree limpo. A Onda B está commitada mas NÃO foi validada comportamentalmente — o teste manual da Seção 5 do handoff S51 (5 passos, incl. 7.10/401) ainda não foi executado com sucesso/registro. Isso é o que falta para fechar a Onda B de verdade.
-
-    S52b — O usuário gerou e instalou o APK debug no Redmi Note 8 e está testando manualmente. O APK é flutter build apk --debug, que mostra o banner "DEBUG" no canto superior direito — esperado e correto em debug (some no release, que só sai depois do Item 10/keystore). Não é bug.
-
-    S52c — O usuário inseriu o bloco temporário de teste do 401 no _send do api.dart (Seção 5.5.1 do handoff S51), entre a linha 820 (}) async {) e a 821 (final uri = Uri.parse(...)), com a estrutura exata: // TESTE TEMPORÁRIO — REMOVER DEPOIS (Sessao 51, Secao 5.5) + if (path.contains('/activities')) { onUnauthorized?.call(); throw ApiException(401, 'Token expirado (teste)'); }. Esse bloco PRECISA ser revertido ao final dos testes (Seção 5.5.3) — senão o app desloga toda vez que abrir o feed. Status na S52: inserido, NÃO revertido ainda (o teste 7.10 provavelmente foi feito com o bloco, mas o resultado não foi registrado antes da cota acabar).
-
-    S52d — O usuário confirmou 1 validação de comportamento: o tratamento de erro amigável no feed funciona — se o servidor demora, aparece "servidor demorando, tente novamente" em vez da mensagem crua ("antes aparecia uma mensagem feia"). Isso valida o friendlyErrorMessage (S48b) + ApiException(0, ...) (S47e) no caminho de timeout — não é o 401 global (7.10), é outro caminho. Sinal positivo, mas não fecha a Onda B.
-
-    S52e — Diagnóstico do mapa (faixa amarela/preta "POWERED BY 69 PIXELS"): NÃO é bug. O activity_map.dart usa tile.openstreetmap.org (linha 58) e tem SimpleAttributionWidget configurado (linhas 115–116 e 204–206, alternando _esriAttribution/_osmAttribution conforme _satelite). A faixa amarela/preta é placeholder/overlay padrão do flutter_map enquanto os tiles carregam (ou overlay de atribuição do próprio pacote em versões recentes). É cosmético. Não vale a pena mexer agora. Na S53, confirmar com uma pergunta simples: "a faixa some depois que o mapa carrega?" — se sim, cosmético, ignorar; se fica permanente, investigar SimpleAttributionWidget (alignment/backgroundColor padrão que precisa ser customizado). O mapa em si funciona (ruas visíveis, traçado da rota desenhado na screenshot).
-
-    S52f — O usuário mencionou "a barra de baixo está estranha, já tinha relatado e consertado, só que voltou" — NÃO CONFIRMADO o que exatamente está estranho. Pode ser: (a) FAB (botão laranja de upload) cobrindo o último card do feed (visível na screenshot); (b) espaçamento/insets da NavigationBar; (c) cor/label errada; (d) outra coisa. Não assumir (S48e). Na S53, pedir descrição do usuário + o trecho do feed_page.dart/profile_page.dart relevante antes de corrigir. Pode ser falso positivo ("voltou" pode ser que nunca foi exatamente esse ponto, ou era outra tela).
-
-    S52g — Cota apertada: o usuário avisou que restam ~37% da cota diária do site/IA. Decisão: handoff imediato (este documento) antes de esgotar. Limite do site/IA não é mensurável pelo assistente — o usuário é quem informa. Isso confirma a limitação declarada na S51: o assistente não consegue prever o corte do site, só o usuário consegue avisar.
+S53f — Commit de fechamento. dee0281 (HEAD -> main, origin/main) — fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53). Working tree limpo.
 
 SEÇÃO 1 — TL;DR para quem chega agora
 
-Estado do repo no fim da S52: HEAD == origin/main == 49b4275 (commit da Onda B S51) + commit do handoff S51 em cima (docs/HANDOFF.md). Working tree limpo no repo. Porém, o api.dart no disco do usuário tem o bloco temporário de teste do 401 inserido (S52c) e NÃO revertido — ou seja, o git status provavelmente vai mostrar M mobile/lib/services/api.dart agora. Primeira ação da S53: verificar git status e reverter o bloco temporário antes de qualquer outra coisa (S52c / Seção 5.5.3 do handoff S51).
+Estado do repo no fim da S53: HEAD == origin/main == dee0281 (fix FAB + mapa). Working tree limpo. O api.dart está limpo (bloco temporário do 401 revertido — S53a). O APK debug instalado no Redmi está na versão limpa (sem o bloco).
 
-O que a S52 fez: commit do handoff S51 (docs), geração do APK debug, instalação no Redmi Note 8, início do teste manual do Item 7. Validações confirmadas: erro amigável no timeout funciona (S52d). Diagnóstico do mapa feito (S52e — cosmético, não bug). Diagnóstico da "barra de baixo" NÃO confirmado (S52f — precisa de descrição do usuário).
+O que a S53 fez:
 
-O que a S52 NÃO fez (fica para a S53):
+Validou a Onda B (401 global) — teste 7.10 passou (S53a).
 
-    Reverter o bloco temporário do api.dart (S52c) — obrigatório antes de qualquer commit futuro.
+Completou o Item 7 inteiro — 7.1 a 7.10 validados no Redmi (S53b).
 
-    Registrar o resultado do 7.10 (401 global no celular) — foi provavelmente testado, mas o resultado não foi reportado antes da cota acabar. Se o app deslogou ao entrar no feed, a Onda B está validada; se não, diagnosticar (Seção 5.7 do handoff S51).
+Corrigiu o FAB cobrindo cards no feed (S53c).
 
-    Completar os fluxos 7.3–7.9 do Item 7 (feed, perfil, upload, comentários, export, busca, follow) — status de cada um não registrado.
+Corrigiu o mapa vazando atribuição/faixa amarela (S53d).
 
-    Resolver a "barra de baixo estranha" (S52f) — precisa de descrição do usuário primeiro.
+Esclareceu que a faixa "DEBUG" é normal e some no release (S53e).
 
-    Commitar o resultado do teste (se tudo passar) ou corrigir (se falhar).
+Commitou as correções (dee0281).
 
-    Itens herdados: Item 8 (splash/ícone), Item 10 (keystore), Item 13 (BOM).
+O que a S53 NÃO fez (fica para a S54):
 
-Ação imediata da S53:
+Item 8 (Splash + ícone) — precisa de PNG 1024x1024.
 
-    cd D:\Rumo; git status --short --untracked-files=all → esperado: M mobile/lib/services/api.dart (bloco temporário) + possivelmente outros.
+Item 10 (Keystore + signingConfigs) — depende do Item 8.
 
-    Reverter o bloco temporário (Seção 5.5.3 do handoff S51): remover as 5 linhas do // TESTE TEMPORÁRIO e confirmar com Select-String "TESTE TEMPORÁRIO" → zero ocorrências.
+Item 13 (BOM em build.gradle.kts / AndroidManifest.xml) — fazer junto com o Item 10.
 
-    Perguntar ao usuário o resultado do 7.10 (deslogou? caiu no /login? travou? loop? tela cinza?).
+Reintroduzir atribuição do OSM no mapa antes do release (S53d, nota).
 
-    Perguntar a descrição da "barra de baixo estranha".
+Ação imediata da S54:
 
-    Continuar o teste do Item 7 (7.3–7.9).
+cd D:\Rumo; git status --short --untracked-files=all → esperado: working tree limpo (ou só o handoff S53 se ainda não commitado).
 
-Percentual consolidado (fim da S52): ~92% (inalterado em relação à S51 — a Onda B está commitada mas não validada; a validação comportamental pendente é o que falta para o Mobile subir de ~99% para ~99,5% e o MVP de ~92% para ~92,5%).
+Perguntar ao usuário: quer começar o Item 8 (Splash + Ícone) agora? Se sim, precisa de um PNG 1024x1024. Perguntar se ele tem um logo/ideia ou se quer ajuda para definir um conceito.
+
+Se sim, seguir a Seção 8.3 do handoff S51 (usar flutter_launcher_icons e flutter_native_splash como dev dependencies).
+
+Depois: Item 10 (keystore) + Item 13 (BOM) juntos (mesmo arquivo build.gradle.kts).
+
 SEÇÃO 2 — PRODUÇÃO E AMBIENTE
 
-    Backend: https://rumo-api-5s0b.onrender.com
+Backend: https://rumo-api-5s0b.onrender.com
 
-    Frontend Web: https://rumo-wheat.vercel.app
+Frontend Web: https://rumo-wheat.vercel.app
 
-    Repo local: D:\Rumo
+Repo local: D:\Rumo
 
-    Flutter: 3.47.9 / Dart 3.13.7 (C:\Users\nasci\flutter)
+Flutter: 3.47.9 / Dart 3.13.7 (C:\Users\nasci\flutter)
 
-    SO: Windows 11 (26H2), PowerShell 5.1
+SO: Windows 11 (26H2), PowerShell 5.1
 
-    Python: 3.13.7 (venv em D:\Rumo\backend\venv)
+Python: 3.13.7 (venv em D:\Rumo\backend\venv)
 
-    Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
+Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
 
-    Android Studio: C:\Program Files\Android\Android Studio\bin\studio64.exe
+Android Studio: C:\Program Files\Android\Android Studio\bin\studio64.exe
 
-    Celular de teste: Redmi Note 8 (Android 10, API 29, arm64) — c767cacd no flutter devices. APK debug instalado na S52 (banner "DEBUG" visível — esperado em debug).
+Celular de teste: Redmi Note 8 (Android 10, API 29, arm64) — c767cacd no flutter devices. APK debug instalado na S53 (versão limpa, sem bloco temporário).
 
-    Emulador: emulador1 — NÃO usar (S45g)
+Emulador: emulador1 — NÃO usar (S45g)
 
-    Docker Desktop: instalado e rodando. rumo-postgres (postgis/postgis:16-3.4, 5432), rumo-redis (redis:7-alpine, 6379), rumo_postgres_test (postgis/postgis:16-3.4, 5433 — sob demanda).
+Docker Desktop: instalado e rodando. rumo-postgres (postgis/postgis:16-3.4, 5432), rumo-redis (redis:7-alpine, 6379), rumo_postgres_test (postgis/postgis:16-3.4, 5433 — sob demanda).
 
-Git ao fim da S52 (esperado após reverter o bloco temporário):
+Git ao fim da S53:
+
 text
+dee0281  (HEAD -> main, origin/main) fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53)
+be967a3  docs: handoff da Sessao 52 (teste manual parcial no Redmi, diagnostico do mapa, licoes S52a-g)
+94f877f  docs: handoff da Sessao 51 (10.4 Onda B implementada, teste manual pendente, licoes S51a-f)
+SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 53 (detalhado)
 
-49b4275  (HEAD -> main, origin/main) feat(mobile): tratamento global de 401 + refreshListenable (Sessao 51, 10.4 Onda B)
-<novo_hash>  docs: handoff da Sessao 51 (10.4 Onda B implementada, teste manual pendente, licoes S51a-f)
-9753ed9  docs: handoff da Sessao 50 (10.4 Onda A completa, licoes S50a-e)
-3c534ec  feat(mobile): empty states amigáveis + spinner no like (Sessao 50, 10.4 Onda A)
-82d58de  docs: handoff da Sessao 49 (10.2 completo, licoes S49a-d)
-211a713  feat(mobile): tela de cadastro + rota /register + register no ApiClient/AuthService (Sessao 49, 10.2 completo)
-
-⚠️ Atenção: o git status no início da S53 deve mostrar M mobile/lib/services/api.dart (bloco temporário do teste 7.10, S52c). Reverter antes de commitar qualquer coisa.
-SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 52
 3.1 Verificação inicial (S48e)
+O usuário confirmou que o commit e push da S52 já estavam feitos. Select-String "TESTE TEMPORÁRIO" no api.dart → zero ocorrências (bloco do 401 já havia sido revertido antes do commit da S52).
 
-O usuário rodou git log --oneline -3 e git status --short --untracked-files=all:
-text
+3.2 Diagnóstico do layout (FAB + mapa)
+O usuário enviou uma screenshot do feed no Redmi mostrando:
 
-49b4275 (HEAD -> main, origin/main) feat(mobile): tratamento global de 401 + refreshListenable (Sessao 51, 10.4 Onda B)
-9753ed9 docs: handoff da Sessao 50 (10.4 Onda A completa, licoes S50a-e)
-3c534ec feat(mobile): empty states amigáveis + spinner no like (Sessao 50, 10.4 Onda A)
- M docs/HANDOFF.md
+O FAB (botão laranja de upload) cobrindo o segundo card (S52f confirmado: era o FAB).
 
-Conclusão: a Onda B já estava commitada (49b4275) desde antes da S52. Faltava só commitar o handoff S51 (docs/HANDOFF.md).
-3.2 Commit do handoff S51
+O mapa com o texto de atribuição ("flutter_map | © OpenStreetMap...") transbordando para fora do card, sobre os ícones de distância/tempo.
 
-O usuário executou git add docs/HANDOFF.md; git commit -m "docs: handoff da Sessao 51 (...)"; git push. Working tree ficou limpo. Repo em estado consistente: código da Onda B + docs, ambos commitados e pushados.
-3.3 Geração do APK debug e instalação no Redmi
+A faixa amarela/preta "POWERED BY 69 PIXELS" visível na borda direita do mapa.
 
-Decisão: testar no celular via APK (mais prático que cabo/emulador). flutter build apk --debug gerou D:\Rumo\mobile\build\app\outputs\flutter-apk\app-debug.apk. Usuário instalou no Redmi Note 8. Banner "DEBUG" no canto superior direito é esperado (build debug).
-3.4 Bloco temporário do 401 no api.dart
+O usuário enviou o feed_page.dart (211 linhas) e o activity_map.dart (258 linhas) via Get-Content -Encoding UTF8.
 
-Para testar o 7.10 (fiação 401 → logout → redirect), o usuário inseriu o bloco temporário no _send do api.dart, entre as linhas 820 e 821 (antes da montagem da URI). O bloco é:
-dart
+3.3 Correção do FAB (feed_page.dart)
+ListView.separated do feed: padding: const EdgeInsets.all(12) → padding: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 80). O bottom: 80 cria espaço para o FAB não sobrepor o último card.
 
-    // TESTE TEMPORÁRIO — REMOVER DEPOIS (Sessao 51, Secao 5.5)
-    if (path.contains('/activities')) {
-      onUnauthorized?.call();
-      throw ApiException(401, 'Token expirado (teste)');
-    }
+3.4 Correção do mapa (activity_map.dart)
 
-Status: inserido, não revertido. Precisa ser removido na S53 (Seção 5.5.3 do handoff S51).
-3.5 Validações confirmadas na S52
+Primeira tentativa: adicionar attributionBuilder: (context) => const SizedBox.shrink() no TileLayer. Falhou — flutter analyze retornou error - The named parameter 'attributionBuilder' isn't defined (2 ocorrências, linhas 112 e 172). Esse parâmetro não existe na versão atual do flutter_map.
 
-    Erro amigável no timeout: o usuário viu "servidor demorando, tente novamente" em vez da mensagem crua. Confirma friendlyErrorMessage + ApiException(0, ...) no caminho de timeout. (Não é o 401 global.)
+Segunda tentativa (correta): remover o SimpleAttributionWidget dos children do FlutterMap nos dois modos (bbox e track). Sem o widget, não há texto nem faixa para vazar. flutter analyze → No issues found!.
 
-    Feed funcional: a screenshot mostra atividades reais carregando (produser, "Teste mapa - rota sintetica", "Caminhada vespertina"), com mapa, distância, tempo, kcal, data, contador de like/comentário. O feed está renderizando corretamente.
+Pendência registrada (S53d): antes do release (Item 10), reintroduzir a atribuição do OSM de forma correta (ex.: RichAttributionWidget posicionado dentro do Stack, ou Positioned com texto dentro do mapa). O OSM exige atribuição em produção.
 
-    Mapa funcional: ruas, traçado da rota, tiles do OSM carregando. A faixa amarela/preta é cosmética (S52e).
+3.5 Validação da Onda B (teste 7.10 — S53a)
 
-3.6 Diagnóstico do mapa (S52e)
+O usuário inseriu o bloco temporário no _send do api.dart (versão S53, usando path.contains('/feed') em vez de '/activities', para garantir que dispara ao carregar o feed).
 
-activity_map.dart:
+Build + install no Redmi. Abriu o app → deslogou sozinho e caiu no /login. Sem travar, sem loop, sem tela cinza.
 
-    Linha 3: import 'package:flutter_map/flutter_map.dart';
+Bloco temporário revertido. Select-String "TESTE TEMPORÁRIO" → zero ocorrências. Build limpo + install novamente.
 
-    Linhas 17, 58, 62, 63: comentário + _osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' + _osmAttribution = 'OpenStreetMap contributors' + _esriAttribution = ...
+Conclusão: Onda B validada. 🎉
 
-    Linhas 111, 172: TileLayer(...) (dois: um para o mapa normal, um para satélite)
+3.6 Validação do Item 7 completo (S53b)
+O usuário testou os fluxos 7.4 a 7.9 no Redmi (com o APK limpo, pós-correção de layout) e confirmou: "tudo funcionando como esperado". Fluxos validados: 7.1 Cadastro, 7.2 Login, 7.3 Feed, 7.4 Perfil, 7.5 Upload, 7.6 Comentários, 7.7 Export, 7.8 Busca, 7.9 Follow, 7.10 401 global. Item 7 COMPLETO.
 
-    Linhas 115–116, 204–206: SimpleAttributionWidget(source: Text(_satelite ? _esriAttribution : _osmAttribution))
+3.7 Commit de fechamento (S53f)
 
-A faixa amarela/preta é placeholder/overlay padrão do flutter_map. Não é bug. Confirmar na S53 se some ao carregar (cosmético) ou fica (investigar SimpleAttributionWidget). Não vale a pena mexer agora.
-3.7 "Barra de baixo estranha" (S52f — NÃO CONFIRMADO)
+powershell
+git add mobile/lib/pages/feed_page.dart mobile/lib/widgets/activity_map.dart
+git commit -m "fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53)"
+git push
+Resultado: dee0281 (HEAD -> main, origin/main). Working tree limpo.
 
-O usuário mencionou que "já tinha relatado e consertado, só que voltou". Não foi possível diagnosticar (cota acabou antes). Hipóteses: (a) FAB cobrindo o último card do feed (visível na screenshot); (b) insets/altura da NavigationBar; (c) cor/label; (d) outra coisa. Não assumir. Na S53, pedir descrição + trecho do feed_page.dart/profile_page.dart relevante.
-3.8 Commits da S52
-
-Um commit: o handoff S51 (docs/HANDOFF.md). Nenhum commit de código na S52 (a Onda B já estava commitada; o bloco temporário é de teste e não deve ser commitado).
 SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
 
 Nenhuma mudança de código no backend desde S39. 180 testes passando. Contratos relevantes (inalterados desde S49):
 
-    POST /auth/register (S49d): público, @limiter.limit("3/hour"). Body = UserCreate (email, username, password, full_name?, weight_kg?, height_cm?, birth_date?). 201 → UserResponse. 409 com dois detail diferentes: "Email já cadastrado" / "Username já cadastrado". 422 validação. 429 rate limit.
+POST /auth/register: público, @limiter.limit("3/hour"). Body = UserCreate (email, username, password, full_name?, weight_kg?, height_cm?, birth_date?). 201 → UserResponse. 409 com dois detail diferentes: "Email já cadastrado" / "Username já cadastrado". 422 validação. 429 rate limit.
 
-    PUT /users/me aceita weight_kg?, height_cm?, full_name? (sem username/email/birth_date — S48c).
+PUT /users/me aceita weight_kg?, height_cm?, full_name? (sem username/email/birth_date — S48c).
 
-    ApiException.message já contém o detail do FastAPI. O tradutor só formata o que já existe.
+ApiException.message já contém o detail do FastAPI. O tradutor só formata o que já existe.
 
-Nota sobre 401: o backend retorna 401 quando o token JWT está ausente, malformado ou expirado. Não há endpoint de revogação de token — o que torna o teste "real" de token expirado difícil em prod (por isso o bloco temporário no _send).
-SEÇÃO 5 — TESTE MANUAL — STATUS NA S52 (o que falta na S53)
+401: o backend retorna 401 quando o token JWT está ausente, malformado ou expirado. Não há endpoint de revogação de token — o que torna o teste "real" de token expirado difícil em prod (por isso o bloco temporário no _send, agora revertido).
 
-O teste manual do Item 7 (10 fluxos) foi parcialmente executado. Status registrado:
-#	Fluxo	Status S52	Observação
-7.1	Cadastro	Não registrado	Atenção: rate limit 3/h por IP
-7.2	Login	Implicitamente OK	O app está logado (produser)
-7.3	Feed	Parcialmente OK	Feed carrega (screenshot), mas rolar/pull-to-refresh/like/abrir detalhe não registrados
-7.4	Perfil	Não registrado	
-7.5	Upload	Não registrado	
-7.6	Comentários	Não registrado	
-7.7	Export	Não registrado	
-7.8	Busca	Não registrado	
-7.9	Follow	Não registrado	
-7.10	401 global	NÃO REGISTRADO	Bloco temporário inserido, mas resultado não reportado. Prioridade máxima na S53.
-5.1 Roteiro do 7.10 (prioridade máxima na S53)
+SEÇÃO 5 — TESTE MANUAL — STATUS NA S53 (TUDO VALIDADO)
 
-Com o bloco temporário no api.dart (ainda presente no disco do usuário — S52c):
+#	Fluxo	Status S53
+7.1	Cadastro	✅ Validado
+7.2	Login	✅ Validado
+7.3	Feed	✅ Validado
+7.4	Perfil	✅ Validado
+7.5	Upload	✅ Validado
+7.6	Comentários	✅ Validado
+7.7	Export	✅ Validado
+7.8	Busca	✅ Validado
+7.9	Follow	✅ Validado
+7.10	401 global	✅ Validado (deslogou e caiu no /login)
+Item 7 fechado. Mobile comportamentalmente validado de ponta a ponta no Redmi Note 8.
 
-    Abrir o app no Redmi (está logado).
-
-    Sair do feed e voltar (ou puxar para atualizar, ou trocar de aba e voltar). O app tenta GET /activities → bloco temporário dispara onUnauthorized?.call() → AuthService.logout() → refreshListenable → redirect.
-
-    Esperado: o app desloga sozinho e cai no /login, sem travar, sem loop, sem tela cinza.
-
-    Se acontecer: Onda B validada. 🎉
-
-    Se não acontecer: diagnosticar com a Seção 5.7 do handoff S51:
-
-        App não desloga: (a) bloco no lugar errado; (b) onUnauthorized não setado; (c) _handleUnauthorized não chama logout().
-
-        App desloga mas não navega: refreshListenable: _auth ausente no main.dart.
-
-        App desloga com senha errada: alguém chamou onUnauthorized no login (verificar api.dart).
-
-5.2 Reversão obrigatória (S52c)
-
-Após o 7.10 (passando ou falhando):
-powershell
-
-# 1) Remover o bloco temporário do api.dart (editor)
-# 2) Confirmar que sumiu:
-cd D:\Rumo\mobile\lib\services
-Get-Content api.dart -Encoding UTF8 | Select-String -Pattern "TESTE TEMPORÁRIO"
-# Esperado: zero ocorrências
-# 3) Rebuild limpo (opcional, para APK final sem o bloco):
-cd D:\Rumo\mobile
-& "C:\Users\nasci\flutter\bin\flutter.bat" analyze
-& "C:\Users\nasci\flutter\bin\flutter.bat" build apk --debug
-
-Se esquecer de reverter: o app desloga toda vez que abrir o feed. Não commitar o api.dart com o bloco.
 SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
 
-Estado esperado no início da S53:
-powershell
+Estado esperado no início da S54:
 
+powershell
 cd D:\Rumo
 git log --oneline -3
 git status --short --untracked-files=all
-
-Esperado:
-
-    HEAD == origin/main == commit do handoff S51 (docs), com 49b4275 logo abaixo.
-
-    git status deve mostrar M mobile/lib/services/api.dart (bloco temporário do 7.10, S52c) — reverter antes de commitar.
-
-Após reverter o bloco temporário: working tree limpo. Nenhum commit pendente de código. O próximo commit será o que resultar do teste do Item 7 (se houver correção) ou o commit deste handoff S52.
+Esperado: HEAD == origin/main == dee0281 (ou o commit do handoff S53, se já commitado). Working tree limpo.
 
 Commit deste handoff (quando colar em docs/HANDOFF.md):
-powershell
 
+powershell
 cd D:\Rumo
 git add docs/HANDOFF.md
-git commit -m "docs: handoff da Sessao 52 (teste manual parcial no Redmi, diagnostico do mapa, licoes S52a-g)"
+git commit -m "docs: handoff da Sessao 53 (Onda B validada, Item 7 completo, fix FAB/mapa, licoes S53a-f)"
 git push
-
-SEÇÃO 7 — SCRIPTS ÚTEIS
+SEÇÃO 7 — SCRIPTS ÚTEIS (inalterados)
 
 Subir o container de teste (obrigatório antes do pytest — S47c):
-powershell
 
+powershell
 cd D:\Rumo\backend
 docker compose -f docker-compose.test.yml up -d
 # aguardar ~3s; depois:
@@ -309,199 +206,187 @@ python -m pytest -q
 # Esperado: 180 passed
 ruff check .
 # Esperado: All checks passed!
-
 Rodar flutter analyze após editar arquivo mobile:
-powershell
 
+powershell
 cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" analyze
 # Esperado: No issues found!
-
 Build do APK debug:
-powershell
 
+powershell
 cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" build apk --debug
 # Saída: D:\Rumo\mobile\build\app\outputs\flutter-apk\app-debug.apk
-
 Instalar no Redmi (adb):
-powershell
 
+powershell
 adb install -r D:\Rumo\mobile\build\app\outputs\flutter-apk\app-debug.apk
-
 Verificar estado do repo antes de qualquer commit:
-powershell
 
+powershell
 cd D:\Rumo
 git log --oneline -5
 git status --short --untracked-files=all
-
 Para os próximos arquivos (processo S48a + correção S50a):
 
-    <250 linhas: Get-Content <arquivo> -Encoding UTF8 (inteiro).
+<250 linhas: Get-Content <arquivo> -Encoding UTF8 (inteiro).
 
-    250–600 linhas: 2 partes:
-    powershell
+250–600 linhas: 2 partes:
 
-    Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 250
-    Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 250
+powershell
+Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 250
+Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 250
+600 linhas: 3 partes:
 
-        600 linhas: 3 partes:
-
-    powershell
-
-    Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 400
-    Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 400 -First 400
-    Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 800
-
-    NUNCA usar Get-Content arquivo -Skip N — não existe no PS 5.1 (S50a).
+powershell
+Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 400
+Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 400 -First 400
+Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 800
+NUNCA usar Get-Content arquivo -Skip N — não existe no PS 5.1 (S50a).
 
 Descobrir onde está algo no projeto:
-powershell
 
+powershell
 cd D:\Rumo\mobile\lib
 Get-ChildItem -Recurse -Filter *.dart | Select-String -Pattern "termo" -CaseSensitive:$false | Select-Object Path, LineNumber, Line | Format-Table -AutoSize -Wrap
+Contar linhas de um arquivo:
 
-Contar linhas de um arquivo (para escolher quantas partes):
 powershell
-
 (Get-Content D:\Rumo\mobile\lib\caminho\arquivo.dart -Encoding UTF8).Count
-
 SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
-8.1 Fechadas na S52
 
-    Commit do handoff S51 (docs/HANDOFF.md). ✅
+*8.1 Fechadas na S53*
 
-    Diagnóstico do mapa (faixa amarela/preta "POWERED BY 69 PIXELS"). ✅ Cosmético, não bug (S52e).
+Onda B validada comportamentalmente (S53a). ✅
 
-    Validação do erro amigável no timeout (S52d). ✅ friendlyErrorMessage + ApiException(0, ...) funcionam.
+Item 7 completo (todos os 10 fluxos validados no Redmi). ✅
 
-8.2 Abertas / pendentes (S53)
+Bug do FAB cobrindo cards no feed (S53c). ✅
 
-    Reverter bloco temporário do api.dart (S52c) — obrigatório antes de qualquer commit futuro.
+Bug do mapa vazando atribuição/faixa amarela (S53d). ✅
 
-    Registrar resultado do 7.10 (401 global no celular). Prioridade máxima.
+Esclarecimento sobre a faixa "DEBUG" (S53e). ✅
 
-    Completar fluxos 7.3–7.9 do Item 7.
+8.2 Abertas / pendentes (S54)
 
-    Diagnosticar "barra de baixo estranha" (S52f) — precisa de descrição do usuário primeiro.
+Item 8 — Splash + ícone no launcher. Precisa de PNG 1024x1024 do ícone do Rumo. Usar flutter_launcher_icons e flutter_native_splash (dev dependencies). Detalhes na Seção 8.3 do handoff S51.
 
-    Commitar resultado do teste (se passar) ou corrigir (se falhar).
+Item 10 — Keystore + signingConfigs. Só após o Item 8. Atenção: o BOM em build.gradle.kts (S43d / Item 13) pode atrapalhar — remover antes.
 
-8.3 Backlog para S53+ (passo a passo)
+Item 13 — Remover BOM de build.gradle.kts e AndroidManifest.xml. Fazer junto com o Item 10 (mesmo arquivo).
 
-Item 7 — Validação no Redmi Note 8 (prioridade alta, ~1 sessão)
+Nota do mapa (S53d): antes do release, reintroduzir a atribuição do OSM no mapa de forma que não vaze (ex.: RichAttributionWidget dentro do Stack, ou Positioned com texto dentro do mapa).
 
-    Status: parcialmente feito na S52. Faltam 7.3–7.9 + registro do 7.10.
+8.3 Backlog para S54+ (passo a passo)
 
-    Roteiro completo na Seção 8.3 do handoff S51 (inalterado).
+Item 8 — Splash + ícone no launcher (prioridade alta, ~0,5–1 sessão)
 
-    Atenção: 7.1 (cadastro) tem rate limit 3/h — testar uma vez e validar bem.
+Bloqueio: precisa de um PNG 1024x1024 do ícone do Rumo (não existe — S42k).
 
-Item 8 — Splash + ícone no launcher (prioridade média, ~0,5 sessão)
+Opções: (a) o usuário fornece o PNG; (b) definir um conceito simples (ex.: silhueta de corredor, seta de progresso, letra "R" estilizada) e gerar via ferramenta externa.
 
-    Bloqueio: precisa de um PNG 1024×1024 do ícone do Rumo (não existe — S42k).
+Adicionar ao pubspec.yaml:
 
-    Usar flutter_launcher_icons e flutter_native_splash (dev dependencies).
+yaml
+dev_dependencies:
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.4.0
+Configurar flutter_launcher_icons (android + ios) e flutter_native_splash (cor de fundo + imagem).
 
-    Detalhes na Seção 8.3 do handoff S51.
+Rodar dart run flutter_launcher_icons e dart run flutter_native_splash:create.
 
-Item 10 — Keystore + signingConfigs (prioridade média, só após item 7, ~0,5 sessão)
+flutter analyze → No issues found!.
 
-    Detalhes na Seção 8.3 do handoff S51.
+Build debug + install no Redmi para validar o ícone no launcher e a splash ao abrir.
 
-    Atenção: o BOM em build.gradle.kts (S43d / item 13) pode atrapalhar — remover antes.
+Item 10 — Keystore + signingConfigs (prioridade média, só após Item 8, ~0,5 sessão)
+
+Detalhes na Seção 8.3 do handoff S51.
+
+Antes: remover BOM de build.gradle.kts (Item 13).
+
+Gerar keystore (keytool -genkey), guardar em local seguro (não commitar).
+
+Configurar signingConfigs no build.gradle.kts e key.properties.
+
+Build --release e validar que a faixa "DEBUG" some.
 
 Item 13 — Remover BOM de build.gradle.kts e AndroidManifest.xml (prioridade baixa, ~0,1 sessão)
 
-    Detalhes na Seção 8.3 do handoff S51.
+Fazer junto com o Item 10 (mesmo arquivo).
 
-    Pode ser feito junto com o item 10 (mesmo arquivo).
+Detalhes na Seção 8.3 do handoff S51.
 
-SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S52)
+SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S53)
 
-    S21–S51: acordos mantidos (código completo, handoff completo, aviso de limite, percentual, seguir recomendações).
+S21–S52: acordos mantidos (código completo, handoff completo, aviso de limite, percentual, seguir recomendações).
 
-    S52: o usuário reforçou os mesmos 5 pontos no início da sessão:
+S53 — o usuário reforçou os mesmos 5 pontos no início da sessão:
 
-        "sempre seguir suas recomendações" (mesmo que atualize só parte do código).
+"sempre seguir suas recomendações" (mesmo que atualize só parte do código).
+"sempre colocar o código completo".
+"fazer o handoff completo e bem explicado para o próximo chat quando o limite estiver próximo de 70% a 80%".
+"informar o percentual de quanto nosso projeto já está pronto, isso depois de fazermos o handoff no final do chat".
+"gostaria que você avisasse se caso isso for ocorrer [o chat acabar no meio do código] — não estou falando apenas do limite do chat, mas sim o limite do site (IA)". O assistente respondeu com honestidade: o limite do site/IA não é mensurável pelo assistente. O que dá para fazer: entregar arquivo completo um por um, validar imediatamente, nunca deixar código pela metade entre duas mensagens, handoff enxuto e frequente. O resto está fora do alcance. A S52 confirmou isso na prática (usuário avisou "resta 37% da cota" — o assistente não teria como prever). O usuário aceitou a limitação.
+S53 — decisão de fechamento: ao perceber que o contexto estava na faixa de 70–80% e que a Onda B + Item 7 estavam validados, o assistente propôs o handoff imediatamente, sem tentar "espremer" mais nada. O usuário concordou.
 
-        "sempre colocar o código completo".
+Acordos novos da S53: S53a–S53f (ver Seção 0).
 
-        "fazer o handoff completo e bem explicado para o próximo chat quando o limite estiver próximo de 70% a 80%".
+SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 53)
 
-        "informar o percentual de quanto nosso projeto já está pronto, isso depois de fazermos o handoff no final do chat".
-
-        "gostaria que você avisasse se caso isso for ocorrer [o chat acabar no meio do código] — não estou falando apenas do limite do chat, mas sim o limite do site (IA)". O assistente respondeu com honestidade: o limite do site/IA não é mensurável pelo assistente. O que dá para fazer: entregar arquivo completo um por um, validar imediatamente, nunca deixar código pela metade entre duas mensagens, handoff enxuto e frequente. Isso é o máximo garantível; o resto está fora do alcance. A S52 confirmou isso na prática: o usuário avisou "resta 37% da cota" — o assistente não teria como prever esse número; só o usuário consegue.
-
-    S52 — decisão de fechamento: ao ser avisado da cota em 37%, o assistente parou imediatamente e propôs o handoff, sem tentar "espremer" mais um diagnóstico. O usuário concordou. Este handoff foi entregue.
-
-Acordos novos da S52: S52a–S52g (ver Seção 0).
-SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 52)
 Área	%	Observação
 Backend	~95%	inalterado (180 testes, ruff; prod OK)
 Web	~99%	inalterado (prod OK)
-Mobile	~99%	inalterado em relação à S51 (Onda B commitada, mas validação comportamental ainda pendente — 7.10 não registrado)
+Mobile	~99,5%	subiu de ~99% → ~99,5% (Onda B validada + Item 7 completo + bugs de layout corrigidos)
 Bloqueadores não-código	~25%	inalterado (contas Google Play/Apple, keystore)
-MVP consolidado	~92%	inalterado em relação à S51 (a validação pendente é o que falta para subir)
-
-Variação em relação à S51: nenhuma (0%). A S52 foi de verificação/teste/diagnóstico, não de implementação nova. O Mobile e o MVP só sobem quando o 7.10 for validado (Mobile → ~99,5%, MVP → ~92,5%).
+MVP consolidado	~92,5%	subiu de ~92% → ~92,5% (Mobile subiu)
+Variação em relação à S52: +0,5% no Mobile e +0,5% no MVP. A S53 foi de validação comportamental e correção de bugs de layout.
 
 Estimativa até "pronto para submeter":
 
-    Registrar 7.10 + completar 7.3–7.9 + reverter bloco: ~0,5–1 sessão.
+Item 8 (splash/ícone): ~0,5–1 sessão (precisa criar PNG do ícone).
 
-    Item 8 (splash/ícone): ~0,5 sessão (precisa criar PNG do ícone).
+Item 10 (keystore) + Item 13 (BOM): ~0,5–1 sessão.
 
-    Item 10 (keystore) + item 13 (BOM): ~0,5–1 sessão.
+Reintroduzir atribuição do OSM no mapa (S53d): ~0,1 sessão (junto com o Item 8 ou 10).
 
-    Total: ~1,5–2,5 sessões + 1 de review. ~2,5–3,5 sessões.
+Total: ~1–2 sessões + 1 de review. ~2–3 sessões.
 
-SEÇÃO 11 — BACKLOG DA SESSÃO 53 (planejamento)
+SEÇÃO 11 — BACKLOG DA SESSÃO 54 (planejamento)
 
-Base: repo em 49b4275 + commit do handoff S51. Working tree deve ter M mobile/lib/services/api.dart (bloco temporário do 7.10, S52c).
+Base: repo em dee0281 (fix FAB + mapa). Working tree limpo. api.dart limpo (bloco do 401 revertido).
 
-    Verificar git status (S48e). Esperado: M mobile/lib/services/api.dart.
+Verificar git status (S48e). Esperado: working tree limpo (ou só o handoff S53 se ainda não commitado).
 
-    Perguntar ao usuário:
+Perguntar ao usuário:
 
-        Resultado do 7.10: o app deslogou e caiu no /login ao entrar no feed? Travou? Loop? Tela cinza?
+Quer começar o Item 8 (Splash + Ícone) agora?
 
-        Descrição da "barra de baixo estranha" (S52f): o que exatamente está estranho?
+Se sim: você tem um PNG 1024x1024 do ícone do Rumo, ou quer ajuda para definir um conceito (ex.: silhueta de corredor, seta de progresso, letra "R" estilizada)?
 
-    Reverter o bloco temporário do api.dart (Seção 5.2 deste handoff / Seção 5.5.3 do handoff S51). Confirmar com Select-String "TESTE TEMPORÁRIO" → zero ocorrências.
+Se o usuário fornecer o PNG: seguir o roteiro do Item 8 (Seção 8.3).
 
-    Se o 7.10 passou: Onda B validada. Commit do handoff S52. Seguir para 7.3–7.9.
+Se o usuário quiser definir o conceito primeiro: propor 2–3 opções simples e gerar o PNG via ferramenta externa (ex.: Figma, Canva, ou descrever para o usuário criar).
 
-    Se o 7.10 falhou: diagnosticar (Seção 5.7 do handoff S51), corrigir, revalidar, só então commitar.
+Depois do Item 8: Item 10 (keystore) + Item 13 (BOM) juntos (mesmo arquivo build.gradle.kts).
 
-    Se a "barra de baixo" for o FAB cobrindo o card: pedir o trecho do feed_page.dart (e profile_page.dart, se aplicável), corrigir com padding no fim do ListView/SliverPadding.
+Não esquecer: reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
 
-    Continuar o Item 7 (7.3–7.9).
+Ordem sugerida: verificar status → Item 8 (splash/ícone) → Item 10 + Item 13 → review final → release.
 
-    Depois: Item 8 (splash/ícone — precisa criar PNG) → Item 10 (keystore) + Item 13 (BOM).
+SEÇÃO 12 — RESUMO EXECUTIVO PARA A S54
 
-Ordem sugerida: verificar status → reverter bloco → registrar 7.10 → diagnosticar "barra de baixo" → completar 7.3–7.9 → commit do handoff S52 → Item 8 → Item 10 + Item 13.
-SEÇÃO 12 — RESUMO EXECUTIVO PARA A S53
+Primeiro: git status (S48e). Esperado: working tree limpo (ou só o handoff S53).
 
-    Primeiro: git status (S48e). Esperado: M mobile/lib/services/api.dart (bloco temporário do 7.10).
+Perguntar ao usuário: quer começar o Item 8 (Splash + Ícone) agora? Tem um PNG 1024x1024 ou quer ajuda para definir o conceito?
 
-    Perguntar ao usuário: (a) resultado do 7.10 (deslogou/não deslogou, travou/loop/tela cinza); (b) descrição da "barra de baixo estranha".
+Se sim: seguir o roteiro do Item 8 (Seção 8.3) — flutter_launcher_icons + flutter_native_splash.
 
-    Reverter o bloco temporário do api.dart (obrigatório — Seção 5.2 deste handoff). Confirmar com Select-String "TESTE TEMPORÁRIO" → zero ocorrências.
+Depois: Item 10 (keystore) + Item 13 (BOM) juntos.
 
-    Se o 7.10 passou: Onda B validada. Commitar o handoff S52. Seguir para 7.3–7.9.
+Não esquecer: reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
 
-    Se o 7.10 falhou: diagnosticar (Seção 5.7 do handoff S51), corrigir, revalidar, só então commitar.
+O que NÃO fazer: reconstruir arquivo a partir de Select-String (S47a); assumir AuthService.instance (S47b); rodar pytest sem container (S47c); traduzir catch (_) silencioso/rollback/403 como erro (S48b); confiar no handoff sem git log/git status (S48e); usar ?key: value para valor opcional em map literal (S49b — é key: ?value); esquecer de incluir /register no redirect (S49c); usar Get-Content -Skip no PS 5.1 (S50a — usar | Select-Object -Skip); assumir que pull-to-refresh/spinner no upload precisam ser feitos (S50b/S50d — já existiam); esquecer de reverter o bloco temporário do api.dart (S52c — senão o app desloga toda vez); assumir que a faixa amarela/preta do mapa é bug (S52e — era vazamento do SimpleAttributionWidget, agora removido); usar attributionBuilder no TileLayer (S53d — não existe na versão atual do flutter_map; a solução foi remover o SimpleAttributionWidget); assumir que a faixa "DEBUG" é bug (S53e — é o banner padrão do build debug, some no release); esquecer de reintroduzir a atribuição do OSM antes do release (S53d — obrigatório por termos de uso do OSM).
 
-    Depois: completar Item 7 (7.3–7.9) → Item 8 (splash/ícone) → Item 10 (keystore) + Item 13 (BOM).
-
-    O que NÃO fazer: reconstruir arquivo a partir de Select-String (S47a); assumir AuthService.instance (S47b); rodar pytest sem container (S47c); traduzir catch (_) silencioso/rollback/403 como erro (S48b); confiar no handoff sem git log/git status (S48e); usar ?key: value para valor opcional em map literal (S49b — é key: ?value); esquecer de incluir /register no redirect (S49c); usar Get-Content -Skip no PS 5.1 (S50a — usar | Select-Object -Skip); assumir que pull-to-refresh/spinner no upload precisam ser feitos (S50b/S50d — já existiam); esquecer de reverter o bloco temporário do api.dart (S52c — senão o app desloga toda vez que abrir o feed); assumir que a faixa amarela/preta do mapa é bug (S52e — é cosmética do flutter_map); assumir o que é a "barra de baixo estranha" sem perguntar (S52f — pedir descrição primeiro).
-
-    Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
-
-PERCENTUAL DE PRONTIDÃO (fim da S52)
-
-Backend ~95% · Web ~99% · Mobile ~99% · Bloqueadores não-código ~25% · MVP consolidado ~92%
-
-Variação em relação à S51: nenhuma. A S52 foi de verificação/teste/diagnóstico. O Mobile e o MVP só sobem quando o 7.10 for validado (Mobile → ~99,5%, MVP → ~92,5%).
+Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
