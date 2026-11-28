@@ -1,11 +1,10 @@
-HANDOFF — SESSÃO 53 (para a Sessão 54)
+HANDOFF — SESSÃO 54 (para a Sessão 55)
 SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
-
-Regra de ouro (S21–S53, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
+Regra de ouro (S21–S54, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
 
 Regras críticas mantidas: código sempre completo (não diff parcial); handoff completo ao chegar em 70–80% do contexto; avisar sobre limite do chat e limite do site/IA (o segundo não é mensurável pelo assistente — declarar essa limitação); percentual de prontidão ao final; seguir as recomendações do assistente como plano padrão.
 
-Adições S47–S52 (mantidas — consulte os handoffs anteriores para o texto integral):
+Adições S47–S53 (mantidas — consulte os handoffs anteriores para o texto integral):
 
 S47a–S47g (auth, pytest, Docker, ApiException, AuthService).
 
@@ -19,67 +18,69 @@ S51a–S51f (401 global, onUnauthorized, AuthService, refreshListenable, discard
 
 S52a–S52g (Onda B commitada, APK debug, bloco temporário, friendly timeout, mapa cosmético, barra de baixo não confirmada, cota do site).
 
-Adições S53 (NOVAS — esta sessão):
+S53a–S53f (Onda B validada, Item 7 completo, fix FAB, fix mapa, faixa DEBUG não é bug, commit dee0281).
 
-S53a — Onda B VALIDADA comportamentalmente. O teste 7.10 foi executado com o bloco temporário no api.dart (simulando 401 no /feed) e o app deslogou sozinho, caiu no /login, sem travar, sem loop, sem tela cinza. O refreshListenable + onUnauthorized + AuthService.logout() funcionam de ponta a ponta. O bloco temporário já foi revertido e o APK limpo reinstalado.
+Adições S54 (NOVAS — esta sessão):
 
-S53b — Item 7 COMPLETO. Todos os fluxos (7.1 Cadastro, 7.2 Login, 7.3 Feed, 7.4 Perfil, 7.5 Upload, 7.6 Comentários, 7.7 Export, 7.8 Busca, 7.9 Follow, 7.10 401 global) foram validados no Redmi Note 8. O usuário confirmou: "tudo funcionando como esperado".
+S54a — Bug do toque no mapa do card corrigido. Sintoma: no feed, tocar no título abria o detalhe, mas tocar em cima do mapa não fazia nada. Funcionava no web, falhava no mobile. Causa: o FlutterMap (mesmo com InteractiveFlag.none) consumia o toque no canvas de tiles antes de borbulhar para o GestureDetector externo. HitTestBehavior.opaque no GestureDetector externo não bastou no mobile (venceu a arena de gestos via Impeller/Skia). Fix: envolver o ActivityMap.fromBbox num IgnorePointer dentro do GestureDetector externo. IgnorePointer(ignoring: true) remove o FlutterMap da arena de gestos; o GestureDetector externo (opaque) recebe o toque e abre o detalhe. Seguro porque no modo bbox o mapa é estático (sem pan/zoom/toggle); no modo track (interactive: true) o IgnorePointer não é aplicado — o mapa do detalhe continua arrastável. Arquivo: mobile/lib/widgets/activity_card.dart. Commit 1fa7301. Validado pelo usuário no Redmi: toque no mapa abre o detalhe.
 
-S53c — Bug do FAB corrigido. O FAB (botão laranja de upload) estava cobrindo o último card do feed. Correção: padding: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 80) no ListView.separated do feed_page.dart. Isso cria espaço extra para o FAB não sobrepor o conteúdo.
+S54b — Item 8 (Splash + Ícone) VALIDADO visualmente. Os artefatos já estavam commitados desde a S42 (mipmaps Android + AppIcon iOS + splash nativa). Na S54 rodamos flutter_launcher_icons e flutter_native_splash:create para confirmar — produziram bytes idênticos (sem diff no git, exceto AndroidManifest.xml). O usuário validou visualmente no Redmi: ícone do launcher = raio laranja em fundo bege #fff7ed (o logo1024.png); splash ao abrir = mesmo raio laranja. Item 8 fechado.
 
-S53d — Bug do mapa corrigido. O SimpleAttributionWidget estava vazando texto ("flutter_map | © OpenStreetMap...") e a faixa amarela/preta ("POWERED BY 69 PIXELS") para fora do card. Correção: removido o SimpleAttributionWidget dos children do FlutterMap nos dois modos (bbox e track) do activity_map.dart. Nota: a tentativa de usar attributionBuilder no TileLayer falhou porque esse parâmetro não existe na versão atual do flutter_map (foi removido em versões antigas). A remoção do widget resolve o vazamento. Pendência para o Item 10 (release): o OSM exige atribuição em produção; antes de publicar, reintroduzir a atribuição de forma correta (ex.: RichAttributionWidget posicionado dentro do mapa ou texto manual dentro do Stack).
+S54c — Item 13 (parcial): BOM removido do AndroidManifest.xml. O flutter_native_splash reescreveu o AndroidManifest.xml sem o BOM (EF BB BF), e os acentos ficaram corretos no diff (Sessão, Permissão). Commit df2bc60. Pendente: verificar se o build.gradle.kts tem BOM; corrigir o encoding dos comentários com ? em outros arquivos, se houver.
 
-S53e — Faixa "DEBUG" no canto superior direito. NÃO é bug. É o banner padrão do Flutter em builds --debug. Some sozinho no build --release (Item 10/keystore). Não mexer.
+S54d — Reversão do splash web. O flutter_native_splash injetou CSS/JS de splash no mobile/web/index.html e criou mobile/web/splash/img/*.png (8 arquivos). Como o web está em produção (rumo-wheat.vercel.app) e o Item 8 é sobre mobile, revertamos: git checkout -- mobile/web/index.html + Remove-Item -Recurse -Force mobile\web\splash. Lição: ao rodar flutter_native_splash:create, ele mexe no web também. Se não quisermos splash web, reverter depois.
 
-S53f — Commit de fechamento. dee0281 (HEAD -> main, origin/main) — fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53). Working tree limpo.
+S54e — adb indisponível no ambiente. O driver ADB do Windows está com Status: Unknown (Get-PnpDevice -Class "AndroidUsbDeviceClass"). O Windows vê o Redmi como WPD/MTP e Bluetooth, mas não como ADB. O usuário preferiu gerar o APK e instalar manualmente no celular (via arquivo), sem adb. Consequência: validações de device são feitas por instalação manual + relato visual do usuário. Os scripts adb install / adb uninstall não funcionam neste ambiente — não perder tempo tentando.
+
+S54f — Commit de fechamento. df2bc60 (HEAD → main, origin/main) — chore(mobile): remove BOM do AndroidManifest (Item 13) + splash/icone validados (Item 8) (Sessao 54). Working tree limpo.
+
+S54g — Replay animado do percurso (NOVA funcionalidade pedida pelo usuário). O usuário quer, no mobile e no web, uma animação de replay do percurso — como o Flyby do Strava e o Relive — mostrando o deslocamento ao longo do trajeto, com indicação de tempo gasto por trecho/volta. Vale para qualquer atividade de movimento (corrida, pedalada, caminhada). Ainda não implementado — incrementado no backlog da S55 (Seção 8.3). Visão técnica registrada abaixo.
 
 SEÇÃO 1 — TL;DR para quem chega agora
+Estado do repo no fim da S54: HEAD == origin/main == df2bc60. Working tree limpo. O APK debug instalado no Redmi (instalação manual) tem: fix do toque no mapa, ícone raio laranja, splash raio laranja, AndroidManifest sem BOM. A faixa "DEBUG" no canto superior direito ainda aparece — é o banner padrão do build debug (S53e); some no release (Item 10).
 
-Estado do repo no fim da S53: HEAD == origin/main == dee0281 (fix FAB + mapa). Working tree limpo. O api.dart está limpo (bloco temporário do 401 revertido — S53a). O APK debug instalado no Redmi está na versão limpa (sem o bloco).
+O que a S54 fez:
 
-O que a S53 fez:
+Corrigiu o bug do toque no mapa do card (S54a) — commit 1fa7301, validado no Redmi.
 
-Validou a Onda B (401 global) — teste 7.10 passou (S53a).
+Validou o Item 8 (ícone + splash) visualmente no Redmi (S54b).
 
-Completou o Item 7 inteiro — 7.1 a 7.10 validados no Redmi (S53b).
+Removeu o BOM do AndroidManifest.xml (S54c) — commit df2bc60.
 
-Corrigiu o FAB cobrindo cards no feed (S53c).
+Reverteu o splash web injetado pelo flutter_native_splash (S54d).
 
-Corrigiu o mapa vazando atribuição/faixa amarela (S53d).
+Diagnosticou o adb quebrado (S54e) — validação manual.
 
-Esclareceu que a faixa "DEBUG" é normal e some no release (S53e).
+Registrou o pedido de replay animado do percurso (S54g) — backlog S55.
 
-Commitou as correções (dee0281).
+O que a S54 NÃO fez (fica para a S55):
 
-O que a S53 NÃO fez (fica para a S54):
+Item 10 (Keystore + signingConfigs) — não iniciado. É o último grande bloqueador de código antes do release.
 
-Item 8 (Splash + ícone) — precisa de PNG 1024x1024.
+Item 13 (restante) — verificar BOM do build.gradle.kts; corrigir encoding dos comentários com ?.
 
-Item 10 (Keystore + signingConfigs) — depende do Item 8.
+Replay animado do percurso (mobile + web) — S54g, backlog prioritário da S55.
 
-Item 13 (BOM em build.gradle.kts / AndroidManifest.xml) — fazer junto com o Item 10.
+Reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
 
-Reintroduzir atribuição do OSM no mapa antes do release (S53d, nota).
+Ação imediata da S55:
 
-Ação imediata da S54:
+cd D:\Rumo; git status --short --untracked-files=all → esperado: working tree limpo.
 
-cd D:\Rumo; git status --short --untracked-files=all → esperado: working tree limpo (ou só o handoff S53 se ainda não commitado).
+Perguntar ao usuário: começar o Item 10 (keystore) ou o replay animado (S54g)? Recomendação: Item 10 primeiro (é o bloqueador do release; o replay é feature nova). O Item 10 depende do usuário decidir onde guardar o keystore e as senhas.
 
-Perguntar ao usuário: quer começar o Item 8 (Splash + Ícone) agora? Se sim, precisa de um PNG 1024x1024. Perguntar se ele tem um logo/ideia ou se quer ajuda para definir um conceito.
+Se Item 10: seguir a Seção 8.3 (keytool, key.properties, signingConfigs.release, build --release, validar que a faixa DEBUG some).
 
-Se sim, seguir a Seção 8.3 do handoff S51 (usar flutter_launcher_icons e flutter_native_splash como dev dependencies).
-
-Depois: Item 10 (keystore) + Item 13 (BOM) juntos (mesmo arquivo build.gradle.kts).
+Se replay: seguir a Seção 8.3 (S54g) — primeiro confirmar se o ActivityTrack tem timestamp por ponto.
 
 SEÇÃO 2 — PRODUÇÃO E AMBIENTE
-
 Backend: https://rumo-api-5s0b.onrender.com
 
 Frontend Web: https://rumo-wheat.vercel.app
 
 Repo local: D:\Rumo
 
-Flutter: 3.47.9 / Dart 3.13.7 (C:\Users\nasci\flutter)
+Flutter: 3.47.9 / Dart 3.13.7 (C:\Users\nasci\flutter). Atenção: dart.exe não existe em C:\Users\nasci\flutter\bin — só dart (sem extensão) e dart.bat. Usar & "C:\Users\nasci\flutter\bin\flutter.bat" pub run <pacote> (funciona, com aviso de deprecated) ou dart.bat — nunca dart.exe com caminho completo (S54).
 
 SO: Windows 11 (26H2), PowerShell 5.1
 
@@ -89,304 +90,361 @@ Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
 
 Android Studio: C:\Program Files\Android\Android Studio\bin\studio64.exe
 
-Celular de teste: Redmi Note 8 (Android 10, API 29, arm64) — c767cacd no flutter devices. APK debug instalado na S53 (versão limpa, sem bloco temporário).
+Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (driver Status: Unknown — S54e). Instalação manual do APK (gerar, copiar para o celular, instalar). Validação visual pelo usuário.
 
 Emulador: emulador1 — NÃO usar (S45g)
 
 Docker Desktop: instalado e rodando. rumo-postgres (postgis/postgis:16-3.4, 5432), rumo-redis (redis:7-alpine, 6379), rumo_postgres_test (postgis/postgis:16-3.4, 5433 — sob demanda).
 
-Git ao fim da S53:
+Git ao fim da S54:
 
 text
-dee0281  (HEAD -> main, origin/main) fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53)
-be967a3  docs: handoff da Sessao 52 (teste manual parcial no Redmi, diagnostico do mapa, licoes S52a-g)
-94f877f  docs: handoff da Sessao 51 (10.4 Onda B implementada, teste manual pendente, licoes S51a-f)
-SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 53 (detalhado)
-
+df2bc60  (HEAD -> main, origin/main) chore(mobile): remove BOM do AndroidManifest (Item 13) + splash/icone validados (Item 8) (Sessao 54)
+1fa7301  fix(mobile): toque no mapa do card abre o detalhe (IgnorePointer no FlutterMap) (Sessao 54)
+4f28b79  docs: handoff da Sessao 53 (Onda B validada, Item 7 completo, fix FAB/mapa, licoes S53a-f)
+SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 54 (detalhado)
 3.1 Verificação inicial (S48e)
-O usuário confirmou que o commit e push da S52 já estavam feitos. Select-String "TESTE TEMPORÁRIO" no api.dart → zero ocorrências (bloco do 401 já havia sido revertido antes do commit da S52).
+git status limpo, HEAD em 1fa7301 (fix do mapa da S54). O handoff S53 estava commitado (4f28b79).
 
-3.2 Diagnóstico do layout (FAB + mapa)
-O usuário enviou uma screenshot do feed no Redmi mostrando:
+3.2 Bug do toque no mapa (S54a)
+Sintoma: tocar no título do card abre o detalhe; tocar no mapa não.
 
-O FAB (botão laranja de upload) cobrindo o segundo card (S52f confirmado: era o FAB).
+Funcionava no web, falhava no mobile.
 
-O mapa com o texto de atribuição ("flutter_map | © OpenStreetMap...") transbordando para fora do card, sobre os ícones de distância/tempo.
+Primeira tentativa: behavior: HitTestBehavior.opaque no GestureDetector do mapa. Não resolveu no mobile.
 
-A faixa amarela/preta "POWERED BY 69 PIXELS" visível na borda direita do mapa.
+Segunda tentativa (correta): IgnorePointer envolvendo o ActivityMap.fromBbox, dentro do GestureDetector externo.
 
-O usuário enviou o feed_page.dart (211 linhas) e o activity_map.dart (258 linhas) via Get-Content -Encoding UTF8.
+flutter analyze → No issues found!. Validado no Redmi pelo usuário: toque no mapa abre o detalhe. Mapa do detalhe (modo track) continua arrastável.
 
-3.3 Correção do FAB (feed_page.dart)
-ListView.separated do feed: padding: const EdgeInsets.all(12) → padding: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 80). O bottom: 80 cria espaço para o FAB não sobrepor o último card.
+Commit 1fa7301.
 
-3.4 Correção do mapa (activity_map.dart)
+3.3 Item 8 — validação (S54b)
+flutter_launcher_icons e flutter_native_splash:create rodados via flutter.bat pub run (o dart.exe não existe no PATH).
 
-Primeira tentativa: adicionar attributionBuilder: (context) => const SizedBox.shrink() no TileLayer. Falhou — flutter analyze retornou error - The named parameter 'attributionBuilder' isn't defined (2 ocorrências, linhas 112 e 172). Esse parâmetro não existe na versão atual do flutter_map.
+Ambos geraram com sucesso. Mipmaps Android confirmados (launcher_icon.png em hdpi/mdpi/xhdpi/xxhdpi/xxxhdpi + launcher_icon.xml em anydpi-v26). AppIcon iOS confirmado (20×20 até 1024).
 
-Segunda tentativa (correta): remover o SimpleAttributionWidget dos children do FlutterMap nos dois modos (bbox e track). Sem o widget, não há texto nem faixa para vazar. flutter analyze → No issues found!.
+git status mostrou apenas AndroidManifest.xml, Info.plist, web/index.html e web/splash/*.png — os artefatos de ícone/splash nativos já estavam commitados desde a S42 (bytes idênticos).
 
-Pendência registrada (S53d): antes do release (Item 10), reintroduzir a atribuição do OSM de forma correta (ex.: RichAttributionWidget posicionado dentro do Stack, ou Positioned com texto dentro do mapa). O OSM exige atribuição em produção.
+Info.plist: só normalização LF→CRLF (sem mudança de conteúdo) — git checkout limpou.
 
-3.5 Validação da Onda B (teste 7.10 — S53a)
+web/: revertido (S54d).
 
-O usuário inseriu o bloco temporário no _send do api.dart (versão S53, usando path.contains('/feed') em vez de '/activities', para garantir que dispara ao carregar o feed).
+Usuário validou visualmente: ícone raio laranja + splash raio laranja. Item 8 fechado.
 
-Build + install no Redmi. Abriu o app → deslogou sozinho e caiu no /login. Sem travar, sem loop, sem tela cinza.
+3.4 Item 13 parcial (S54c)
+AndroidManifest.xml sem BOM após o flutter_native_splash. Acentos corretos no diff. Commit df2bc60.
 
-Bloco temporário revertido. Select-String "TESTE TEMPORÁRIO" → zero ocorrências. Build limpo + install novamente.
+Pendente: verificar BOM do build.gradle.kts; corrigir encoding dos comentários com ? (se houver em outros arquivos).
 
-Conclusão: Onda B validada. 🎉
+3.5 Reversão do splash web (S54d)
+git checkout -- mobile/web/index.html + Remove-Item -Recurse -Force mobile\web\splash.
 
-3.6 Validação do Item 7 completo (S53b)
-O usuário testou os fluxos 7.4 a 7.9 no Redmi (com o APK limpo, pós-correção de layout) e confirmou: "tudo funcionando como esperado". Fluxos validados: 7.1 Cadastro, 7.2 Login, 7.3 Feed, 7.4 Perfil, 7.5 Upload, 7.6 Comentários, 7.7 Export, 7.8 Busca, 7.9 Follow, 7.10 401 global. Item 7 COMPLETO.
+Lição: flutter_native_splash:create mexe no web também. Reverter se não quisermos splash web.
 
-3.7 Commit de fechamento (S53f)
+3.6 Diagnóstico do adb (S54e)
+adb devices vazio. Get-PnpDevice -Class "AndroidUsbDeviceClass" → Status: Unknown (2× Android Composite ADB Interface).
 
-powershell
-git add mobile/lib/pages/feed_page.dart mobile/lib/widgets/activity_map.dart
-git commit -m "fix(mobile): corrige FAB sobrepondo cards e remove atribuicao vazada do mapa (Sessao 53)"
-git push
-Resultado: dee0281 (HEAD -> main, origin/main). Working tree limpo.
+Windows vê o Redmi como WPD/MTP e Bluetooth, mas não como ADB.
+
+Usuário optou por instalação manual do APK (gerar, copiar para o celular, instalar). Não perder tempo com adb na S55.
+
+3.7 Pedido de replay animado (S54g)
+O usuário quer animação de replay do percurso (como Flyby do Strava / Relive), mobile e web, com tempo por trecho/volta. Vale para qualquer atividade de movimento.
+
+Não implementado — backlog S55.
 
 SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
-
 Nenhuma mudança de código no backend desde S39. 180 testes passando. Contratos relevantes (inalterados desde S49):
 
-POST /auth/register: público, @limiter.limit("3/hour"). Body = UserCreate (email, username, password, full_name?, weight_kg?, height_cm?, birth_date?). 201 → UserResponse. 409 com dois detail diferentes: "Email já cadastrado" / "Username já cadastrado". 422 validação. 429 rate limit.
+POST /auth/register: público, @limiter.limit("3/hour"). Body = UserCreate. 201 → UserResponse. 409 com dois detail diferentes: "Email já cadastrado" / "Username já cadastrado". 422 validação. 429 rate limit.
 
 PUT /users/me aceita weight_kg?, height_cm?, full_name? (sem username/email/birth_date — S48c).
 
-ApiException.message já contém o detail do FastAPI. O tradutor só formata o que já existe.
+ApiException.message já contém o detail do FastAPI.
 
-401: o backend retorna 401 quando o token JWT está ausente, malformado ou expirado. Não há endpoint de revogação de token — o que torna o teste "real" de token expirado difícil em prod (por isso o bloco temporário no _send, agora revertido).
+401: token JWT ausente/malformado/expirado. Sem endpoint de revogação.
 
-SEÇÃO 5 — TESTE MANUAL — STATUS NA S53 (TUDO VALIDADO)
+Para o replay animado (S54g): provavelmente nenhum endpoint novo é necessário — os pontos GPS com timestamp devem vir no ActivityTrack (a confirmar na S55). Se o ActivityTrack não tiver timestamp por ponto, aí sim precisamos avaliar se o backend precisa expor (ou se o GPX/FIT original tem e o parser mobile descarta).
 
-#	Fluxo	Status S53
-7.1	Cadastro	✅ Validado
-7.2	Login	✅ Validado
-7.3	Feed	✅ Validado
-7.4	Perfil	✅ Validado
-7.5	Upload	✅ Validado
-7.6	Comentários	✅ Validado
-7.7	Export	✅ Validado
-7.8	Busca	✅ Validado
-7.9	Follow	✅ Validado
-7.10	401 global	✅ Validado (deslogou e caiu no /login)
-Item 7 fechado. Mobile comportamentalmente validado de ponta a ponta no Redmi Note 8.
-
+SEÇÃO 5 — TESTE MANUAL — STATUS NA S54
+#	Fluxo	Status
+7.1–7.10	Item 7 completo (S53)	✅ Validado
+—	Fix toque no mapa (S54a)	✅ Validado no Redmi
+—	Item 8 (ícone + splash)	✅ Validado visualmente
+—	Faixa "DEBUG"	⏳ Some no release (Item 10)
 SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
+Estado esperado no início da S55:
 
-Estado esperado no início da S54:
-
-powershell
+text
 cd D:\Rumo
 git log --oneline -3
 git status --short --untracked-files=all
-Esperado: HEAD == origin/main == dee0281 (ou o commit do handoff S53, se já commitado). Working tree limpo.
+Esperado: HEAD == origin/main == df2bc60. Working tree limpo.
 
 Commit deste handoff (quando colar em docs/HANDOFF.md):
 
-powershell
+text
 cd D:\Rumo
 git add docs/HANDOFF.md
-git commit -m "docs: handoff da Sessao 53 (Onda B validada, Item 7 completo, fix FAB/mapa, licoes S53a-f)"
+git commit -m "docs: handoff da Sessao 54 (fix toque mapa, Item 8 validado, Item 13 parcial, replay animado no backlog, adb quebrado)"
 git push
-SEÇÃO 7 — SCRIPTS ÚTEIS (inalterados)
+SEÇÃO 7 — SCRIPTS ÚTEIS (inalterados, com ajuste S54)
+Backend (igual):
 
-Subir o container de teste (obrigatório antes do pytest — S47c):
-
-powershell
+text
 cd D:\Rumo\backend
 docker compose -f docker-compose.test.yml up -d
-# aguardar ~3s; depois:
 .\venv\Scripts\Activate.ps1
-python -m pytest -q
-# Esperado: 180 passed
-ruff check .
-# Esperado: All checks passed!
-Rodar flutter analyze após editar arquivo mobile:
+python -m pytest -q          # Esperado: 180 passed
+ruff check .                 # Esperado: All checks passed!
+Flutter analyze:
 
-powershell
+text
 cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" analyze
-# Esperado: No issues found!
-Build do APK debug:
+Build APK debug:
 
-powershell
+text
 cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" build apk --debug
 # Saída: D:\Rumo\mobile\build\app\outputs\flutter-apk\app-debug.apk
-Instalar no Redmi (adb):
+Instalar no Redmi: NÃO usar adb (S54e). Copiar o APK para o celular (cabo/MTP, Google Drive, etc.) e instalar manualmente. Validar visualmente.
 
-powershell
-adb install -r D:\Rumo\mobile\build\app\outputs\flutter-apk\app-debug.apk
-Verificar estado do repo antes de qualquer commit:
+Rodar pacotes Dart (S54): dart.exe não existe. Usar:
 
-powershell
-cd D:\Rumo
-git log --oneline -5
-git status --short --untracked-files=all
-Para os próximos arquivos (processo S48a + correção S50a):
+text
+& "C:\Users\nasci\flutter\bin\flutter.bat" pub run <pacote>
+Leitura de arquivos (S48a + S50a):
 
-<250 linhas: Get-Content <arquivo> -Encoding UTF8 (inteiro).
+<250 linhas: Get-Content <arquivo> -Encoding UTF8
 
-250–600 linhas: 2 partes:
+250–600: 2 partes (| Select-Object -First 250 e | Select-Object -Skip 250)
 
-powershell
-Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 250
-Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 250
-600 linhas: 3 partes:
+600+: 3 partes (First 400 / Skip 400 First 400 / Skip 800)
 
-powershell
-Get-Content <arquivo> -Encoding UTF8 | Select-Object -First 400
-Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 400 -First 400
-Get-Content <arquivo> -Encoding UTF8 | Select-Object -Skip 800
-NUNCA usar Get-Content arquivo -Skip N — não existe no PS 5.1 (S50a).
+NUNCA Get-Content arquivo -Skip N (não existe no PS 5.1 — S50a).
 
-Descobrir onde está algo no projeto:
+Descobrir onde está algo:
 
-powershell
+text
 cd D:\Rumo\mobile\lib
 Get-ChildItem -Recurse -Filter *.dart | Select-String -Pattern "termo" -CaseSensitive:$false | Select-Object Path, LineNumber, Line | Format-Table -AutoSize -Wrap
-Contar linhas de um arquivo:
+Contar linhas:
 
-powershell
+text
 (Get-Content D:\Rumo\mobile\lib\caminho\arquivo.dart -Encoding UTF8).Count
 SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
+8.1 Fechadas na S54
+Bug do toque no mapa do card (S54a). ✅
 
-*8.1 Fechadas na S53*
+Item 8 — ícone + splash validados (S54b). ✅
 
-Onda B validada comportamentalmente (S53a). ✅
+Item 13 parcial — BOM do AndroidManifest.xml (S54c). ✅
 
-Item 7 completo (todos os 10 fluxos validados no Redmi). ✅
+Reversão do splash web (S54d). ✅
 
-Bug do FAB cobrindo cards no feed (S53c). ✅
+8.2 Abertas / pendentes (S55)
+Prioridade 1 — Item 10 (Keystore + signingConfigs) — último grande bloqueador de código antes do release.
 
-Bug do mapa vazando atribuição/faixa amarela (S53d). ✅
+Bloqueio: usuário precisa decidir onde guardar o keystore .jks + senhas (recomendação: D:\Rumo\keys\rumo-release.jks, fora do repo, + backup em pendrive e nuvem).
 
-Esclarecimento sobre a faixa "DEBUG" (S53e). ✅
+Atenção: o keystore é irreversível — se perder, não dá para republicar o app na Play Store com a mesma identidade.
 
-8.2 Abertas / pendentes (S54)
+Passos na Seção 8.3.
 
-Item 8 — Splash + ícone no launcher. Precisa de PNG 1024x1024 do ícone do Rumo. Usar flutter_launcher_icons e flutter_native_splash (dev dependencies). Detalhes na Seção 8.3 do handoff S51.
+Prioridade 2 — Replay animado do percurso (S54g) — mobile + web.
 
-Item 10 — Keystore + signingConfigs. Só após o Item 8. Atenção: o BOM em build.gradle.kts (S43d / Item 13) pode atrapalhar — remover antes.
+Visão técnica na Seção 8.3.
 
-Item 13 — Remover BOM de build.gradle.kts e AndroidManifest.xml. Fazer junto com o Item 10 (mesmo arquivo).
+Primeiro passo: confirmar se o ActivityTrack tem timestamp por ponto (pedir mobile/lib/models/activity_track.dart).
 
-Nota do mapa (S53d): antes do release, reintroduzir a atribuição do OSM no mapa de forma que não vaze (ex.: RichAttributionWidget dentro do Stack, ou Positioned com texto dentro do mapa).
+Prioridade 3 — Item 13 (restante).
 
-8.3 Backlog para S54+ (passo a passo)
+Verificar BOM do build.gradle.kts (fazer junto com o Item 10, mesmo arquivo).
 
-Item 8 — Splash + ícone no launcher (prioridade alta, ~0,5–1 sessão)
+Corrigir encoding dos comentários com ? (se houver em outros arquivos).
 
-Bloqueio: precisa de um PNG 1024x1024 do ícone do Rumo (não existe — S42k).
+Prioridade 4 — Reintroduzir a atribuição do OSM no mapa (S53d).
 
-Opções: (a) o usuário fornece o PNG; (b) definir um conceito simples (ex.: silhueta de corredor, seta de progresso, letra "R" estilizada) e gerar via ferramenta externa.
+Antes do release. Exigência de termos do OSM. Usar RichAttributionWidget dentro do Stack ou Positioned com texto dentro do mapa — não attributionBuilder no TileLayer (não existe na versão atual do flutter_map — S53d).
 
-Adicionar ao pubspec.yaml:
+8.3 Backlog para S55+ (passo a passo)
+Item 10 — Keystore + signingConfigs (~0,5 sessão)
+Antes de começar: usuário decide onde guardar o keystore e as senhas. Recomendação:
 
-yaml
-dev_dependencies:
-  flutter_launcher_icons: ^0.13.1
-  flutter_native_splash: ^2.4.0
-Configurar flutter_launcher_icons (android + ios) e flutter_native_splash (cor de fundo + imagem).
+Keystore: D:\Rumo\keys\rumo-release.jks (criar a pasta keys/, adicionar ao .gitignore).
 
-Rodar dart run flutter_launcher_icons e dart run flutter_native_splash:create.
+Senha do keystore e da key: mínimo 6 caracteres; anotar em local seguro (gerenciador de senhas).
 
-flutter analyze → No issues found!.
+Alias: rumo.
 
-Build debug + install no Redmi para validar o ícone no launcher e a splash ao abrir.
+Validade: 10000 dias.
 
-Item 10 — Keystore + signingConfigs (prioridade média, só após Item 8, ~0,5 sessão)
+Passo 1 — Gerar o keystore:
 
-Detalhes na Seção 8.3 do handoff S51.
+text
+cd D:\Rumo
+New-Item -ItemType Directory -Force -Path keys
+keytool -genkey -v -keystore keys\rumo-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias rumo
+(O keytool vem com o JDK do Android Studio. Se não estiver no PATH: & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" ....)
 
-Antes: remover BOM de build.gradle.kts (Item 13).
+Passo 2 — Criar mobile/android/key.properties (fora do git):
 
-Gerar keystore (keytool -genkey), guardar em local seguro (não commitar).
+text
+storePassword=<senha do keystore>
+keyPassword=<senha da key>
+keyAlias=rumo
+storeFile=../../keys/rumo-release.jks
+Adicionar key.properties e keys/ ao .gitignore (verificar se já estão).
 
-Configurar signingConfigs no build.gradle.kts e key.properties.
+Passo 3 — Editar mobile/android/app/build.gradle.kts: adicionar bloco signingConfigs { create("release") { ... } } lendo de key.properties, e trocar signingConfig = signingConfigs.getByName("debug") por signingConfig = signingConfigs.getByName("release") no buildTypes.release.
 
-Build --release e validar que a faixa "DEBUG" some.
+Passo 4 — Build release:
 
-Item 13 — Remover BOM de build.gradle.kts e AndroidManifest.xml (prioridade baixa, ~0,1 sessão)
+text
+cd D:\Rumo\mobile
+& "C:\Users\nasci\flutter\bin\flutter.bat" build apk --release
+Saída: D:\Rumo\mobile\build\app\outputs\flutter-apk\app-release.apk.
 
-Fazer junto com o Item 10 (mesmo arquivo).
+Passo 5 — Validar no Redmi (instalação manual): a faixa "DEBUG" no canto superior direito deve sumir. Se sumir, Item 10 fechado.
 
-Detalhes na Seção 8.3 do handoff S51.
+Passo 6 — Backup do keystore: copiar keys\rumo-release.jks para pendrive + nuvem. Fazer antes de qualquer push.
 
-SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S53)
+Replay animado do percurso (S54g) — mobile + web (~1–2 sessões)
+Objetivo: animação de replay do percurso (como Flyby do Strava / Relive), mostrando o deslocamento ao longo do trajeto, com tempo por trecho/volta. Vale para qualquer atividade de movimento.
 
-S21–S52: acordos mantidos (código completo, handoff completo, aviso de limite, percentual, seguir recomendações).
+Primeiro passo — confirmar o modelo:
 
-S53 — o usuário reforçou os mesmos 5 pontos no início da sessão:
+text
+Get-Content D:\Rumo\mobile\lib\models\activity_track.dart -Encoding UTF8
+Se cada ponto tiver DateTime ou int (epoch), a animação respeita o tempo real (acelera/desacelera conforme o pace).
+
+Se só tiver LatLng sem tempo, a animação fica em velocidade constante (menos fiel ao Strava) — aí avaliar se o parser GPX/FIT pode passar a incluir o timestamp.
+
+Abordagem técnica (mobile):
+
+LatLngTween customizado (o Tween<LatLng> nativo não interpola; ~20 linhas de lerp manual) ou o pacote line_animator (pub.dev) — recebe lista de LatLng, calcula porcentagens de distância e retorna ponto interpolado + heading.
+
+AnimationController + Tween para percorrer a polyline.
+
+Controles: play/pause, velocidade (1×, 2×, 10×, 60×), barra de progresso.
+
+Exibir tempo decorrido + distância percorrida no canto.
+
+Onde: dentro do ActivityDetailPage, junto ao ActivityMap (modo track), como botão "▶ Reproduzir".
+
+Abordagem técnica (web): mesma lógica, mas o flutter_map web usa outro renderer — validar que a animação funciona nos dois.
+
+Etapa 2 (pós-release): splits por km com tempo parcial; se o FIT/GPX tiver laps, destacar cada volta com cor diferente na polyline.
+
+SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S54)
+S21–S53: acordos mantidos (código completo, handoff completo, aviso de limite, percentual, seguir recomendações).
+
+S54 — o usuário reforçou os mesmos 5 pontos no início da sessão:
 
 "sempre seguir suas recomendações" (mesmo que atualize só parte do código).
+
 "sempre colocar o código completo".
+
 "fazer o handoff completo e bem explicado para o próximo chat quando o limite estiver próximo de 70% a 80%".
+
 "informar o percentual de quanto nosso projeto já está pronto, isso depois de fazermos o handoff no final do chat".
-"gostaria que você avisasse se caso isso for ocorrer [o chat acabar no meio do código] — não estou falando apenas do limite do chat, mas sim o limite do site (IA)". O assistente respondeu com honestidade: o limite do site/IA não é mensurável pelo assistente. O que dá para fazer: entregar arquivo completo um por um, validar imediatamente, nunca deixar código pela metade entre duas mensagens, handoff enxuto e frequente. O resto está fora do alcance. A S52 confirmou isso na prática (usuário avisou "resta 37% da cota" — o assistente não teria como prever). O usuário aceitou a limitação.
-S53 — decisão de fechamento: ao perceber que o contexto estava na faixa de 70–80% e que a Onda B + Item 7 estavam validados, o assistente propôs o handoff imediatamente, sem tentar "espremer" mais nada. O usuário concordou.
 
-Acordos novos da S53: S53a–S53f (ver Seção 0).
+"gostaria que você avisasse se caso isso for ocorrer [o chat acabar no meio do código] — não estou falando apenas do limite do chat, mas sim o limite do site (IA)". O assistente respondeu com honestidade: o limite do site/IA não é mensurável pelo assistente. O que dá para fazer: entregar arquivo completo um por um, validar imediatamente, nunca deixar código pela metade entre duas mensagens, handoff enxuto e frequente. O resto está fora do alcance. O usuário aceitou a limitação.
 
-SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 53)
+S54 — decisão de fechamento: ao perceber que o contexto estava na faixa de 70–80% e que o replay animado era uma feature nova não trivial, o assistente propôs o handoff imediatamente, sem tentar "espremer" o replay. O usuário concordou.
 
+S54 — pedido novo: replay animado do percurso (S54g) — mobile + web. Registrado no backlog.
+
+Acordos novos da S54: S54a–S54g (ver Seção 0).
+
+SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 54)
 Área	%	Observação
 Backend	~95%	inalterado (180 testes, ruff; prod OK)
 Web	~99%	inalterado (prod OK)
-Mobile	~99,5%	subiu de ~99% → ~99,5% (Onda B validada + Item 7 completo + bugs de layout corrigidos)
+Mobile	~99,5%	inalterado em relação à S53 (fix do mapa foi bug, não feature; Item 8 já estava pronto desde a S42 — a S54 só validou)
 Bloqueadores não-código	~25%	inalterado (contas Google Play/Apple, keystore)
-MVP consolidado	~92,5%	subiu de ~92% → ~92,5% (Mobile subiu)
-Variação em relação à S52: +0,5% no Mobile e +0,5% no MVP. A S53 foi de validação comportamental e correção de bugs de layout.
+MVP consolidado	~92,5%	inalterado em relação à S53
+Variação em relação à S53: 0% no consolidado. A S54 foi de validação e correção de bug (fix do mapa, confirmação do Item 8), não de feature nova. O replay animado (S54g) ainda não entrou no percentual — quando implementado, sobe o Mobile e o MVP.
 
 Estimativa até "pronto para submeter":
 
-Item 8 (splash/ícone): ~0,5–1 sessão (precisa criar PNG do ícone).
+Item 10 (keystore): ~0,5 sessão.
 
-Item 10 (keystore) + Item 13 (BOM): ~0,5–1 sessão.
+Item 13 (restante): ~0,1 sessão (junto com o Item 10).
 
-Reintroduzir atribuição do OSM no mapa (S53d): ~0,1 sessão (junto com o Item 8 ou 10).
+Atribuição do OSM (S53d): ~0,1 sessão.
 
-Total: ~1–2 sessões + 1 de review. ~2–3 sessões.
+Total: ~1 sessão + 1 de review.
 
-SEÇÃO 11 — BACKLOG DA SESSÃO 54 (planejamento)
+Replay animado (S54g): feature nova, ~1–2 sessões. Não é bloqueador do release — pode ser pós-release, se o usuário preferir.
 
-Base: repo em dee0281 (fix FAB + mapa). Working tree limpo. api.dart limpo (bloco do 401 revertido).
+SEÇÃO 11 — BACKLOG DA SESSÃO 55 (planejamento)
+Base: repo em df2bc60. Working tree limpo. adb indisponível (instalação manual). APK debug no Redmi com fix do mapa + ícone + splash.
 
-Verificar git status (S48e). Esperado: working tree limpo (ou só o handoff S53 se ainda não commitado).
+Ordem sugerida:
 
-Perguntar ao usuário:
+Verificar git status (S48e). Esperado: limpo.
 
-Quer começar o Item 8 (Splash + Ícone) agora?
+Perguntar ao usuário: Item 10 (keystore) ou replay animado (S54g)?
 
-Se sim: você tem um PNG 1024x1024 do ícone do Rumo, ou quer ajuda para definir um conceito (ex.: silhueta de corredor, seta de progresso, letra "R" estilizada)?
+Recomendação: Item 10 primeiro (é o bloqueador do release; o replay é feature nova e pode ser pós-release).
 
-Se o usuário fornecer o PNG: seguir o roteiro do Item 8 (Seção 8.3).
+Se Item 10: seguir a Seção 8.3. Pedir ao usuário para decidir onde guardar o keystore e as senhas antes de gerar.
 
-Se o usuário quiser definir o conceito primeiro: propor 2–3 opções simples e gerar o PNG via ferramenta externa (ex.: Figma, Canva, ou descrever para o usuário criar).
-
-Depois do Item 8: Item 10 (keystore) + Item 13 (BOM) juntos (mesmo arquivo build.gradle.kts).
-
-Não esquecer: reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
-
-Ordem sugerida: verificar status → Item 8 (splash/ícone) → Item 10 + Item 13 → review final → release.
-
-SEÇÃO 12 — RESUMO EXECUTIVO PARA A S54
-
-Primeiro: git status (S48e). Esperado: working tree limpo (ou só o handoff S53).
-
-Perguntar ao usuário: quer começar o Item 8 (Splash + Ícone) agora? Tem um PNG 1024x1024 ou quer ajuda para definir o conceito?
-
-Se sim: seguir o roteiro do Item 8 (Seção 8.3) — flutter_launcher_icons + flutter_native_splash.
-
-Depois: Item 10 (keystore) + Item 13 (BOM) juntos.
+Se replay: pedir o activity_track.dart primeiro; confirmar se tem timestamp por ponto.
 
 Não esquecer: reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
 
-O que NÃO fazer: reconstruir arquivo a partir de Select-String (S47a); assumir AuthService.instance (S47b); rodar pytest sem container (S47c); traduzir catch (_) silencioso/rollback/403 como erro (S48b); confiar no handoff sem git log/git status (S48e); usar ?key: value para valor opcional em map literal (S49b — é key: ?value); esquecer de incluir /register no redirect (S49c); usar Get-Content -Skip no PS 5.1 (S50a — usar | Select-Object -Skip); assumir que pull-to-refresh/spinner no upload precisam ser feitos (S50b/S50d — já existiam); esquecer de reverter o bloco temporário do api.dart (S52c — senão o app desloga toda vez); assumir que a faixa amarela/preta do mapa é bug (S52e — era vazamento do SimpleAttributionWidget, agora removido); usar attributionBuilder no TileLayer (S53d — não existe na versão atual do flutter_map; a solução foi remover o SimpleAttributionWidget); assumir que a faixa "DEBUG" é bug (S53e — é o banner padrão do build debug, some no release); esquecer de reintroduzir a atribuição do OSM antes do release (S53d — obrigatório por termos de uso do OSM).
+SEÇÃO 12 — RESUMO EXECUTIVO PARA A S55
+Primeiro: git status (S48e). Esperado: working tree limpo em df2bc60.
+
+Perguntar ao usuário: começar o Item 10 (keystore) ou o replay animado (S54g)?
+
+Se Item 10: seguir a Seção 8.3. Pedir ao usuário para decidir onde guardar o keystore e as senhas antes de gerar. Backup obrigatório após gerar.
+
+Se replay: pedir o activity_track.dart primeiro; confirmar se tem timestamp por ponto. Seguir a Seção 8.3 (S54g).
+
+Não esquecer: reintroduzir a atribuição do OSM no mapa (S53d) antes do release.
+
+O que NÃO fazer:
+
+Reconstruir arquivo a partir de Select-String (S47a).
+
+Assumir AuthService.instance (S47b).
+
+Rodar pytest sem container (S47c).
+
+Traduzir catch silencioso/rollback/403 como erro (S48b).
+
+Confiar no handoff sem git log/git status (S48e).
+
+Usar ?key: value para valor opcional em map literal (S49b — é key: ?value).
+
+Esquecer /register no redirect (S49c).
+
+Usar Get-Content -Skip no PS 5.1 (S50a — usar | Select-Object -Skip).
+
+Assumir que pull-to-refresh/spinner no upload precisam ser feitos (S50b/S50d — já existiam).
+
+Esquecer de reverter o bloco temporário do api.dart (S52c).
+
+Assumir que a faixa amarela/preta do mapa é bug (S52e — era vazamento do SimpleAttributionWidget, removido).
+
+Usar attributionBuilder no TileLayer (S53d — não existe na versão atual do flutter_map).
+
+Assumir que a faixa "DEBUG" é bug (S53e — é o banner padrão do build debug, some no release).
+
+Esquecer de reintroduzir a atribuição do OSM antes do release (S53d).
+
+Usar dart.exe com caminho completo (S54 — não existe; usar flutter.bat pub run ou dart.bat).
+
+Tentar adb install/adb uninstall (S54e — driver ADB quebrado; instalação manual).
+
+Assumir que HitTestBehavior.opaque resolve toque no mapa no mobile (S54a — precisa do IgnorePointer também).
+
+Deixar o flutter_native_splash:create mexer no web sem reverter (S54d — reverter web/index.html e apagar web/splash/ se não quisermos splash web).
 
 Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
+
