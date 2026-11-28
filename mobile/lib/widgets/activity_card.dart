@@ -24,6 +24,30 @@
 //   '/user/<activity.user.id>'). Não fazemos isso na S34 porque o card
 //   inteiro já é InkWell(onTap) e uma zona separada no header no feed
 //   criaria ambiguidade de gesto (avatar toca A, resto toca B).
+//
+// [Sessão 54] Fix 1: toque em cima do mapa não abria o detalhe.
+// Causa: o GestureDetector que envolve o ActivityMap estava com o
+// behavior default (HitTestBehavior.deferToChild). O FlutterMap interno
+// consome o hit-test do canvas de tiles antes de o toque borbulhar para
+// o GestureDetector externo, então o onTap nunca disparava no mapa.
+// Fix 1: behavior: HitTestBehavior.opaque no GestureDetector do mapa.
+// opaque faz o detector reivindicar toda a área para hit-test,
+// independentemente do que o filho (FlutterMap) reporta. Com isso,
+// tocar em qualquer ponto do mapa abre o detalhe. O InteractiveFlag.none
+// do ActivityMap.fromBbox continua impedindo pan/zoom, então não há
+// conflito de gesto.
+//
+// [Sessão 54] Fix 2 (mobile): Fix 1 resolveu no web, mas no mobile
+// (Impeller/Skia) o FlutterMap ainda vencia a arena de gestos — o toque
+// no canvas de tiles era consumido antes de chegar ao GestureDetector
+// externo. No web o renderer HTML/CanvasKit não tem esse problema.
+// Fix 2: envolver o ActivityMap.fromBbox num IgnorePointer. IgnorePointer
+// (ignoring: true, default) REMOVE o FlutterMap da arena de gestos, então
+// o GestureDetector externo (opaque) recebe o toque e o onTap dispara.
+// Seguro porque no modo bbox o mapa é estático (InteractiveFlag.none,
+// sem pan/zoom/toggle) — não precisa de toque. No modo track (detalhe,
+// interactive: true) o IgnorePointer NÃO é aplicado: o mapa continua
+// arrastável.
 import 'package:flutter/material.dart';
 
 import '../models/activity.dart';
@@ -123,13 +147,21 @@ class ActivityCard extends StatelessWidget {
               // Miniatura de mapa (só se houver rota).
               if (activity.bbox != null) ...[
                 const SizedBox(height: 8),
-                // GestureDetector absorve o toque para abrir o detalhe,
-                // já que o mapa em si está estático (InteractiveFlag.none).
+                // [Sessão 54] GestureDetector opaco + IgnorePointer no
+                // FlutterMap. O IgnorePointer remove o FlutterMap da
+                // arena de gestos (mobile: Impeller/Skia consumia o
+                // toque no canvas antes de borbulhar). O mapa em si está
+                // estático (InteractiveFlag.none), então não precisa de
+                // toque — o GestureDetector externo captura e abre o
+                // detalhe. Sem conflito de gesto.
                 GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: onTap,
-                  child: ActivityMap.fromBbox(
-                    bbox: activity.bbox!,
-                    height: 120,
+                  child: IgnorePointer(
+                    child: ActivityMap.fromBbox(
+                      bbox: activity.bbox!,
+                      height: 120,
+                    ),
                   ),
                 ),
               ],
