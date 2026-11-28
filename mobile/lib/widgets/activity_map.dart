@@ -59,10 +59,6 @@ class _ActivityMapState extends State<ActivityMap> {
   static const String _esriUrl =
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
-  static const String _osmAttribution = 'OpenStreetMap contributors';
-  static const String _esriAttribution =
-      'Esri, Maxar, Earthstar Geographics, and the GIS User Community';
-
   void _toggleLayer() {
     setState(() => _satelite = !_satelite);
   }
@@ -112,9 +108,8 @@ class _ActivityMapState extends State<ActivityMap> {
                 urlTemplate: _satelite ? _esriUrl : _osmUrl,
                 userAgentPackageName: 'com.rumo.mobile',
               ),
-              SimpleAttributionWidget(
-                source: Text(_satelite ? _esriAttribution : _osmAttribution),
-              ),
+              // [CORREÇÃO] SimpleAttributionWidget removido. Sem ele, não há
+              // texto nem faixa amarela vazando para fora do mapa.
             ],
           ),
         ),
@@ -200,11 +195,6 @@ class _ActivityMapState extends State<ActivityMap> {
                         child: const _Pin(color: Colors.red, icon: Icons.flag),
                       ),
                   ],
-                ),
-                SimpleAttributionWidget(
-                  source: Text(
-                    _satelite ? _esriAttribution : _osmAttribution,
-                  ),
                 ),
               ],
             ),

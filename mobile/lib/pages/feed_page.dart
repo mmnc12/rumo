@@ -191,7 +191,14 @@ class _FeedPageState extends State<FeedPage> {
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView.separated(
-                        padding: const EdgeInsets.all(12),
+                        // [CORREÇÃO] Aumentei o padding inferior para o FAB
+                        // não cobrir o último card do feed.
+                        padding: const EdgeInsets.only(
+                          top: 12,
+                          left: 12,
+                          right: 12,
+                          bottom: 80, 
+                        ),
                         itemCount: _activities.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
