@@ -1,8 +1,10 @@
 // [Sessão 31] Tela de upload de GPX/FIT.
+// [Sessão 55] file_picker removido temporariamente do release (incompatível com
+// AGP 9 / issue flutter/flutter#180137). O botão de selecionar arquivo fica
+// desabilitado com aviso. Reativar quando o file_picker voltar ao pubspec.yaml.
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -40,59 +42,11 @@ class _UploadPageState extends State<UploadPage> {
 
   Future<void> _pickFile() async {
     if (_submitting) return;
-
-    final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: _allowedExt.toList(),
+    // [Sessão 55] file_picker indisponível no release atual.
+    _showError(
+      'O envio de arquivos está temporariamente indisponível nesta versão. '
+      'Voltaremos em breve.',
     );
-
-    if (picked.isEmpty) return;
-
-    final file = picked.first;
-    final name = file.name;
-
-    final dot = name.lastIndexOf('.');
-    final ext = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
-    if (!_allowedExt.contains(ext)) {
-      _showError('Formato não suportado. Use .gpx ou .fit.');
-      return;
-    }
-
-    final size = await file.length();
-    if (size == null) {
-      _showError('Não foi possível determinar o tamanho do arquivo.');
-      return;
-    }
-    if (size > _maxBytes) {
-      _showError('Arquivo muito grande (${_formatBytes(size)}). Limite: 20 MB.');
-      return;
-    }
-
-    final path = file.path;
-    if (path != null) {
-      setState(() {
-        _file = File(path);
-        _bytes = null;
-        _fileName = name;
-        _fileSize = size;
-      });
-      return;
-    }
-
-    try {
-      final data = await file.readAsBytes();
-      setState(() {
-        _file = null;
-        _bytes = data;
-        _fileName = name;
-        _fileSize = size;
-      });
-    } catch (e) {
-      // [S48-10.1] NÃO traduzido: falha de leitura de arquivo local, não é
-      // erro de API/rede. A mensagem específica ("Não foi possível ler o
-      // arquivo selecionado") é mais útil que o fallback do tradutor.
-      _showError('Não foi possível ler o arquivo selecionado: $e');
-    }
   }
 
   Future<void> _submit() async {

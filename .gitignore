@@ -52,3 +52,6 @@ _scratch/
 **/android/app/release/
 *.jks
 *.keystore
+
+# Keystore (nunca commitar)
+keys/
