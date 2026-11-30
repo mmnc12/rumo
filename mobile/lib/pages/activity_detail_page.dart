@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../utils/download.dart'; // [Sessão 37] saveAndShare
 import '../utils/error_message.dart'; // [S48-10.1]
 import '../widgets/activity_map.dart';
+import '../widgets/activity_replay.dart';
 import '../widgets/like_button.dart';
 
 class ActivityDetailPage extends StatefulWidget {
@@ -43,6 +44,9 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
   ActivityTrack? _track;
   bool _trackLoading = false;
   String? _trackError;
+
+  // [Sessão 56] Replay animado do percurso (Flyby/Relive).
+  bool _replaying = false;
 
   // [Sessão 37] Estado do menu de export (CSV/GPX).
   bool _exporting = false;
@@ -397,37 +401,19 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
   /// - `_trackError`   → mensagem + retry.
   /// - `_track == null` (404, sem rota) → não renderiza nada.
   /// - `_track != null` → mapa.
-  List<Widget> _buildTrackSection(ThemeData theme) {
+    List<Widget> _buildTrackSection(ThemeData theme) {
     if (_trackLoading) {
       return [
         const SizedBox(height: 24),
-        Row(
-          children: [
-            Icon(Icons.route, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 6),
-            Text('Rota', style: theme.textTheme.titleMedium),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const SizedBox(
-          height: 120,
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        const Center(child: CircularProgressIndicator()),
       ];
     }
 
     if (_trackError != null) {
       return [
         const SizedBox(height: 24),
-        Row(
-          children: [
-            Icon(Icons.route, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 6),
-            Text('Rota', style: theme.textTheme.titleMedium),
-          ],
-        ),
-        const SizedBox(height: 8),
         Text(_trackError!, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
         TextButton(
           onPressed: _loadTrack,
           child: const Text('Tentar novamente'),
@@ -450,6 +436,23 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
           const SizedBox(width: 6),
           Text('Rota', style: theme.textTheme.titleMedium),
           const Spacer(),
+          // [Sessão 56] Replay animado do percurso (Flyby/Relive).
+          if (track.hasPolyline)
+            TextButton.icon(
+              onPressed: () {
+                setState(() => _replaying = !_replaying);
+              },
+              icon: Icon(
+                _replaying ? Icons.stop : Icons.play_arrow,
+                size: 18,
+              ),
+              label: Text(_replaying ? 'Parar' : 'Reproduzir'),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          const SizedBox(width: 8),
           Text(
             '${track.nPoints} pts',
             style: theme.textTheme.labelSmall,
@@ -466,7 +469,15 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
         child: SizedBox(
           width: double.infinity,
           height: 280, // Altura fixa para o mapa, evita conflito com ListView
-          child: ActivityMap(track: track),
+          child: _replaying
+              ? ActivityReplay(
+                  track: track,
+                  totalDuration: _activity?.durationS != null
+                      ? Duration(seconds: _activity!.durationS!)
+                      : null,
+                  height: 280,
+                )
+              : ActivityMap(track: track),
         ),
       ),
     ];
