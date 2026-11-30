@@ -1,44 +1,59 @@
-HANDOFF — SESSÃO 55 (para a Sessão 56)
+HANDOFF — SESSÃO 56 (para a Sessão 57)
 SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
-Regra de ouro (S21–S55, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
+Regra de ouro (S21–S56, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
 
-Regras críticas mantidas: código sempre completo (não diff parcial); handoff completo ao chegar em 70–80% do contexto; avisar sobre limite do chat e limite do site/IA (o segundo não é mensurável pelo assistente — declarar essa limitação); percentual de prontidão ao final; seguir as recomendações do assistente como plano padrão.
+Acordos da Sessão 56 (registrados no início e mantidos):
 
-Adições S47–S54 (mantidas — consulte os handoffs anteriores para o texto integral): S47a–g (auth, pytest, Docker, ApiException, AuthService); S48a–e (leitura em partes, friendlyErrorMessage, verificar antes de assumir, error_message.dart); S49a–d (map literal, null-aware, redirect /register, POST /auth/register); S50a–e (Get-Content -Skip, spinner upload, ProfilePage, RefreshIndicator, empty states); S51a–f (401 global, onUnauthorized, AuthService, refreshListenable, discarded_futures); S52a–g (Onda B commitada, APK debug, bloco temporário, friendly timeout, mapa cosmético, barra de baixo não confirmada, cota do site); S53a–f (Onda B validada, Item 7 completo, fix FAB, fix mapa, faixa DEBUG não é bug, commit dee0281); S54a–g (bug toque mapa corrigido com IgnorePointer, Item 8 validado, BOM removido do AndroidManifest, splash web revertido, adb quebrado, commit df2bc60, replay animado no backlog).
+Seguir as recomendações do assistente como plano padrão. Se recomendar A em vez de B, o plano é A. Para B, o usuário diz explicitamente.
 
-Adições S55 (NOVAS — esta sessão)
-S55a — Item 10 (Keystore + signingConfigs) CONCLUÍDO e VALIDADO. O keystore foi gerado em D:\Rumo\keys\rumo-release.jks, alias rumo, validade 10000 dias (até 2054). SHA256 do .jks = D09F59432A8E089A5E33D5F34B948D76A6E5CBBFF7E0BB22441ED44E747E99FB. O certificado tem SHA256 81:C8:DF:AB:99:31:83:2B:EF:14:69:08:C7:CC:BC:27:E6:13:0E:DE:EE:48:6E:AD:18:69:2B:94:75:07:C9:8D. O key.properties foi criado em mobile/android/key.properties (fora do git) com storeFile=../../keys/rumo-release.jks (dois níveis a partir de mobile/android/). O app/build.gradle.kts tem signingConfigs.release e signingConfig = signingConfigs.getByName("release"). O APK release foi gerado e instalado manualmente no Redmi; a faixa DEBUG sumiu. Item 10 fechado.
+Código sempre completo, mesmo em alteração parcial. Nada de diff parcial, nada de "… (resto igual)". Regra S47a continua: não reconstruir arquivo a partir de pedaço.
 
-S55b — Backup do keystore VALIDADO. O .jks foi copiado para pendrive (E:\Rumo-Keystore-Backup.rar, com senha) e Google Drive (pasta privada). O hash do .rar no pendrive e no disco (D:\Rumo-Keystore-Backup.rar, baixado do Drive para teste) é idêntico: 0B6C5B2D3A25D8A126E7177233728E45F19E8F58527B36E1F12E669C85BB914B. O upload/download está íntegro. Pendente: teste de restauração (extrair o .jks do .rar, rodar keytool -list -v e confirmar o SHA256 81:C8:...).
+Handoff completo ao chegar em 70–80% do contexto. Não esperar 90%.
 
-S55c — Flutter atualizado para 3.50.1. O Flutter foi atualizado de 3.47.9 para 3.50.1 (Dart 3.14.0). O settings.gradle.kts foi ajustado para AGP 9.1.1, KGP 2.4.10, Gradle 9.3.1.
+Percentual de prontidão ao final do chat, depois do handoff (Seção 10).
 
-S55d — file_picker REMOVIDO TEMPORARIAMENTE (dívida técnica). O file_picker 13.4.1 (e seu android_file_picker 2.1.6/2.2.2) é incompatível com AGP 9 + Flutter 3.50.1 + android.builtInKotlin=false. O erro era Extension with name 'flutter' does not exist no build.gradle.kts do android_file_picker. A causa raiz é conhecida: o android_file_picker ainda usa a DSL legada do AGP e depende da migração do Flutter (issue flutter/flutter#180137). A solução paliativa foi remover o file_picker do pubspec.yaml e adaptar o upload_page.dart para mostrar "temporariamente indisponível". O upload de GPX/FIT fica desabilitado no release até o ecossistema migrar. Para reativar: restaurar file_picker: ^13.3.3 no pubspec.yaml e o import/_pickFile() original no upload_page.dart (o código original está no histórico do git, commit c0ce0dd ou anterior).
+Aviso de limite do chat (mensurável) + declaração de que o limite do site/IA não é mensurável. O que garante: aviso de contexto alto + commits pequenos a cada etapa validada.
 
-S55e — Bug do Flutter CLI com AGP 9 (não copia o APK). O flutter build apk --release gera o APK em mobile/android/app/build/outputs/apk/release/app-release.apk, mas não copia para mobile/build/app/outputs/flutter-apk/app-release.apk. A cópia foi feita manualmente. Workaround: copiar manualmente após o build, ou adicionar uma task de sync no app/build.gradle.kts (não implementado).
+Regras críticas mantidas (S47–S55): S47a–g (auth, pytest, Docker, ApiException, AuthService); S48a–e (leitura em partes, friendlyErrorMessage, verificar antes de assumir); S49a–d; S50a–e (Get-Content -Skip no Select-Object, nunca no Get-Content); S51a–f; S52a–g; S53a–f; S54a–g; S55a–g (keystore, file_picker removido, Flutter 3.50.1, AGP 9).
 
-S55f — Commits da S55. 483e24c (assinatura release + file_picker removido + upload_page.dart adaptado + .gitignore com keys/) e 5867eb7 (handoff da S55). HEAD == origin/main == 5867eb7. Working tree limpo.
+Adições S56 (NOVAS — esta sessão):
 
-S55g — Replay animado (Flyby/Relive) registrado como PRÓXIMA PRIORIDADE. O usuário confirmou o pedido (S54g): quer a animação de replay do percurso no mobile e no web, mostrando o deslocamento ao longo do trajeto, com tempo/distância. O nome no Strava é Flyby (replay animado no mapa); no Relive é o vídeo 3D do percurso. A visão técnica está na Seção 8.3.
+S56a — Replay animado implementado e validado no Redmi (inline). O widget ActivityReplay foi criado, integrado ao activity_detail_page.dart e funcionou no Redmi Note 8: botão "▶ Reproduzir" no cabeçalho "Rota", troca inline para o replay, marcador percorrendo a polyline, play/pause, slider, chips de velocidade, texto tempo/distância, "⏹ Parar" volta ao mapa estático.
+
+S56b — line_animator descartado (decisão técnica). O pacote está desatualizado (2.0.0, GPL-3.0, 27 downloads) e tem conflito direto com latlong2: ^0.10.1 do projeto (o line_animator pede ^0.9.1). Decisão: implementação manual da interpolação por distância em Dart puro (~40 linhas), dentro do activity_replay.dart. Zero dependência nova, zero GPL, zero conflito. A Etapa 1 (pubspec.yaml) foi cancelada.
+
+S56c — Correção ao handoff da S55: o IgnorePointer do S54a não existe no código. O handoff da S55 registrou "S54a — precisa do IgnorePointer", mas o grep de IgnorePointer|HitTestBehavior em mobile/lib só encontrou um comentário em activity_card.dart:30 (mencionando HitTestBehavior.deferToChild). O fix real do toque no mapa foi feito no activity_card.dart (feed), não no detalhe, e não usa IgnorePointer. O replay não tem risco de colisão com o S54a (caminhos independentes). O texto "precisa do IgnorePointer" no handoff da S55 está errado e deve ser desconsiderado.
+
+S56d — Warning deprecated_member_use do material.dart é conhecido do Flutter 3.50.1. O analyze acusa 'package:flutter/material.dart' is deprecated... Use package:material_ui/material_ui.dart instead em todos os arquivos que importam material.dart (confirmado no activity_map.dart, activity_replay.dart, activity_detail_page.dart). Não é problema do código novo — é warning do ecossistema. Não trocar para material_ui agora (quebraria consistência e possivelmente o build, já que o projeto todo usa material.dart). Registrar como dívida para sessão futura, quando o ecossistema estabilizar.
+
+S56e — Melhoria solicitada: replay em tela cheia (estilo Strava). O usuário validou o replay inline e pediu, antes de encerrar a sessão: "quero que o play fique na tela e que quando aperta no play o mapa fique maior na tela, semelhante ao Strava". Decisão registrada para a S57: Leitura 1 (tela cheia) — página nova com mapa ocupando a tela inteira, controles flutuando por cima, botão X para fechar. Opção X (tocar "▶ Reproduzir" abre a tela cheia direto; o inline deixa de existir como caminho principal). A visão técnica está na Seção 8.4. NÃO implementado nesta sessão — fica para a S57.
 
 SEÇÃO 1 — TL;DR para quem chega agora
-Estado do repo no fim da S55: HEAD == origin/main == 5867eb7. Working tree limpo. O APK release assinado foi gerado e validado no Redmi (faixa DEBUG sumiu). O file_picker está removido temporariamente (upload de GPX/FIT indisponível no release).
+Estado do repo no fim da S56: HEAD == origin/main == 529a717. Working tree limpo. O replay animado do percurso está implementado, commitado e validado no Redmi (inline, na página de detalhe).
 
-O que a S55 fez:
+O que a S56 fez:
 
-Gerou o keystore e o backup (pendrive + Drive), validou o hash do .rar.
+Verificou o estado do repo (c7983f1, árvore limpa).
 
-Configurou o key.properties e o app/build.gradle.kts com signingConfigs.release.
+Leu activity_track.dart (46 linhas) — sem timestamp por ponto, confirmando a Opção A (velocidade constante).
 
-Atualizou o Flutter para 3.50.1 e ajustou o Gradle/AGP.
+Leu activity_map.dart (267 linhas) e activity_detail_page.dart (676 linhas) — mapeou os pontos de inserção.
 
-Removeu o file_picker (incompatível com AGP 9) e adaptou o upload_page.dart.
+Leu activity.dart (189 linhas) — confirmou durationS como int? (segundos), destravando o totalDuration.
 
-Gerou o APK release assinado e validou no Redmi (faixa DEBUG sumiu). Item 10 fechado.
+Descartou o line_animator por conflito de dependência (S56b) e implementou interpolação manual.
 
-O que a S55 NÃO fez (fica para a S56):
+Criou mobile/lib/widgets/activity_replay.dart (391 linhas) — commit ab25ca2.
 
-Replay animado (Flyby/Relive) — prioridade 1 da S56 (pedido do usuário).
+Integrou no activity_detail_page.dart (import + _replaying + botão + condicional) — commit 529a717.
+
+Validou no Redmi: replay funcionando (teste A passou; testes B e C não foram reportados explicitamente, mas o usuário disse "funcionou").
+
+Registrou o pedido de tela cheia (S56e) para a S57.
+
+O que a S56 NÃO fez (fica para a S57):
+
+Replay em tela cheia (estilo Strava) — prioridade 1 da S57 (pedido explícito do usuário no fim da sessão).
 
 Atribuição do OSM no mapa (S53d) — antes do release.
 
@@ -46,13 +61,17 @@ Teste de restauração do .jks — pendente.
 
 Review final do release.
 
-Ação imediata da S56:
+Migração material.dart → material_ui.dart (dívida do ecossistema, S56d).
 
-cd D:\Rumo; git status --short → esperado: limpo.
+Ação imediata da S57:
 
-Perguntar ao usuário: começar o replay animado ou a atribuição do OSM? Recomendação: replay animado (é o pedido explícito do usuário e a feature mais visível).
+powershell
+cd D:\Rumo
+git log --oneline -3
+git status --short --untracked-files=all
+Esperado: HEAD == origin/main == 529a717, working tree limpo.
 
-Se replay: pedir mobile/lib/models/activity_track.dart para confirmar se cada ponto tem timestamp.
+Depois: confirmar com o usuário que a prioridade é a tela cheia do replay (S56e) e seguir a Seção 8.4.
 
 SEÇÃO 2 — PRODUÇÃO E AMBIENTE
 Backend: https://rumo-api-5s0b.onrender.com
@@ -71,53 +90,120 @@ Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
 
 Java: 17.0.5 LTS
 
-Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (S54e). Instalação manual do APK.
+Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (S54e). Instalação manual do APK (build → copiar para o celular → instalar).
 
-Git ao fim da S55:
+Git ao fim da S56:
 
 text
-5867eb7 (HEAD -> main, origin/main) feat(mobile): Item 10 — assinatura release com keystore real; file_picker removido temporariamente (Sessao 55)
-483e24c feat(mobile): Item 10 — assinatura release com keystore real; file_picker removido temporariamente (Sessao 55)
-c0ce0dd docs: handoff da Sessao 54 (...)
-SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 55 (detalhado)
-3.1 Keystore e backup (S55a, S55b)
-Keystore gerado com keytool, backup no pendrive e Drive, hash do .rar validado. O key.properties foi criado com o caminho ../../keys/rumo-release.jks (dois níveis). O caminho ../../../ (três níveis) estava errado e foi corrigido.
+529a717 (HEAD -> main, origin/main) feat(mobile): integra replay animado no detalhe da atividade (botao Reproduzir/Parar) (Sessao 56)
+ab25ca2 feat(mobile): widget ActivityReplay (replay animado do percurso, interpolacao manual por distancia) (Sessao 56)
+c7983f1 docs: handoff da Sessao 55 (Item 10 fechado, file_picker removido, replay animado como proxima prioridade)
+SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 56 (detalhado)
+3.1 Leitura e mapeamento (antes do código)
+activity_track.dart (46 linhas): points: List<LatLng>, bbox, nPoints, simplified. Sem timestamp por ponto → Opção A confirmada.
 
-3.2 Build release e bloqueio do file_picker (S55d)
-O build falhou 12 vezes com erros variados (Extension flutter does not exist, generateLockfiles, AndroidComponentsExtension, Cannot add extension with name 'flutter'). A causa raiz foi confirmada: android_file_picker incompatível com AGP 9. A solução foi remover o file_picker.
+activity_map.dart (267 linhas): FlutterMap sem MapController, TileLayer OSM, Polyline única, sem IgnorePointer.
 
-3.3 APK release validado (S55a)
-O APK foi gerado em android/app/build/outputs/apk/release/app-release.apk (~54 MB), copiado manualmente para build/app/outputs/flutter-apk/app-release.apk, instalado no Redmi. A faixa DEBUG sumiu. Item 10 fechado.
+activity_detail_page.dart (676 linhas): Activity? _activity, ActivityTrack? _track, _loadTrack() trata 404 como null. _buildTrackSection retorna List<Widget> e monta o mapa em ClipRRect + SizedBox(height: 280) + ActivityMap(track: track).
+
+activity.dart (189 linhas): durationS é int? (segundos). durationLabel é getter formatado em cima dele. distanceLabel, paceLabel etc. confirmados.
+
+3.2 Decisão técnica: sem line_animator (S56b)
+O line_animator (2.0.0) declara latlong2: ^0.9.1, mas o projeto usa latlong2: ^0.10.1 (exigido pelo flutter_map 8.3.2). O pub get falharia. Alternativas: dependency_overrides (risco de runtime, API mudou) ou implementação manual. Escolhida a manual (~40 linhas: distância acumulada, segmento atual, interpolação lat/lng por regra de três, heading). Zero dependência nova.
+
+3.3 activity_replay.dart (NOVO, 391 linhas) — commit ab25ca2
+Estrutura:
+
+ActivityReplay (StatefulWidget) com ActivityTrack track, Duration? totalDuration, double height = 280.
+
+AnimationController (duração base 10s em 1×) + SingleTickerProviderStateMixin.
+
+_computeDistances(): distância acumulada com latlong2 (Distance().as(LengthUnit.Meter, a, b)).
+
+_buildSnapshot(t): retorna _ReplaySnapshot com progress, traveledM, currentPoint (interpolado), traveledPoints (polyline recortada até o progresso).
+
+build: SizedBox(height) → ClipRRect → AnimatedBuilder(_controller) → Stack:
+
+FlutterMap (mapa fixo, InteractiveFlag.none, initialCameraFit no bbox).
+
+TileLayer OSM (userAgentPackageName: 'com.rumo.mobile').
+
+PolylineLayer cinza (trajeto inteiro, Colors.grey.withValues(alpha: 0.4), stroke 4).
+
+PolylineLayer colorida (percorrida, theme.colorScheme.primary, stroke 5), só se traveledPoints.length >= 2.
+
+MarkerLayer com marcador circular (colorScheme.primary, borda branca 3, sombra).
+
+_buildControls (Positioned bottom): IconButton play/pause, Slider, ChoiceChip 1×/2×/10×/60×, textos "tempo · distância".
+
+_formatElapsed: totalDuration * progresso formatado (h/min ou min/s). Se totalDuration == null, mostra "—".
+
+_formatDistance: km percorridos / km totais.
+
+dispose: remove status listener e descarta controller.
+
+Sem MapController (mapa fixo, decisão do MVP).
+
+Sem IgnorePointer (o replay é interativo por natureza).
+
+3.4 Integração no activity_detail_page.dart — commit 529a717
+4 mudanças cirúrgicas (33 inserções, 22 remoções):
+
+Import ../widgets/activity_replay.dart (após activity_map.dart).
+
+Estado bool _replaying = false; (junto de _track).
+
+Em _buildTrackSection, no Row do cabeçalho "Rota": TextButton.icon "▶ Reproduzir"/"⏹ Parar" condicionado a track.hasPolyline, antes do nPoints.
+
+child: do SizedBox(height: 280) vira _replaying ? ActivityReplay(track: track, totalDuration: _activity?.durationS != null ? Duration(seconds: _activity!.durationS!) : null, height: 280) : ActivityMap(track: track).
+
+_loadTrack, initState, dispose, build, _buildBody e o resto não mudaram. O dispose da página não mexe no replay (o controller vive no ActivityReplay).
+
+3.5 Validação no Redmi (S56a)
+Build release: APK gerado em android\app\build\outputs\apk\release\app-release.apk. O Copy-Item para build\app\outputs\flutter-apk\ NÃO foi rodado (o Test-Path deu False nesse caminho). O APK correto é o do primeiro caminho.
+
+Instalação manual no Redmi (adb não funciona).
+
+Teste A (atividade com rota): passou. Botão "▶ Reproduzir" aparece, replay inline funciona, controles funcionam, "⏹ Parar" volta ao mapa.
+
+Testes B (sem rota) e C (não regressão): não reportados explicitamente, mas o usuário confirmou "funcionou".
+
+3.6 Pedido de melhoria (S56e) — fica para S57
+Usuário: "quero que o play fique na tela e que quando aperta no play o mapa fique maior na tela, semelhante ao Strava". Decisão: tela cheia (Seção 8.4). Não implementado nesta sessão.
 
 SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
-Nenhuma mudança no backend desde S39. 180 testes passando. Contratos: POST /auth/register (público, 3/hour), PUT /users/me, ApiException.message, 401 sem revogação. Para o replay: confirmar se o ActivityTrack tem timestamp por ponto — se não tiver, avaliar se o parser GPX/FIT pode incluir.
+Nenhuma mudança no backend desde S39. 180 testes passando. Contratos: POST /auth/register (público, 3/hour), PUT /users/me, ApiException.message, 401 sem revogação.
 
-SEÇÃO 5 — TESTE MANUAL — STATUS NA S55
+O replay NÃO tocou no backend. A Opção A (velocidade constante) usa só a geometria que o TrackResponse já devolve. O ActivityTrack continua sem timestamp por ponto. A Opção B (pace variável, timestamp por ponto) fica no backlog pós-release (exigiria mudar parser GPX/FIT + TrackResponse + ActivityTrack.fromJson + o replay — ~2–3 sessões, risco médio em prod).
+
+SEÇÃO 5 — TESTE MANUAL — STATUS NA S56
 #	Fluxo	Status
 7.1–7.10	Item 7 completo (S53)	✅ Validado
-—	Fix toque no mapa (S54a)	✅ Validado no Redmi
+—	Fix toque no mapa (S54a)	✅ Validado no Redmi (mecanismo real: activity_card.dart, não IgnorePointer — ver S56c)
 —	Item 8 (ícone + splash)	✅ Validado visualmente
 —	Item 10 (build release assinado)	✅ Validado no Redmi (faixa DEBUG sumiu)
-—	Upload de GPX/FIT	⚠️ Indisponível (file_picker removido)
-—	Replay animado	❌ Não implementado (S56)
+—	Upload de GPX/FIT	⚠️ Indisponível (file_picker removido, S55d)
+—	Replay animado (inline)	✅ Validado no Redmi (S56a)
+—	Replay em tela cheia	❌ Não implementado (S57, S56e)
+—	Atribuição OSM (S53d)	❌ Pendente
 SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
-Estado esperado no início da S56:
+Estado no início da S57:
 
 powershell
 cd D:\Rumo
 git log --oneline -3
 git status --short --untracked-files=all
-Esperado: HEAD == origin/main == 5867eb7. Working tree limpo.
+Esperado: HEAD == origin/main == 529a717. Working tree limpo.
 
 Commit deste handoff (quando colar em docs/HANDOFF.md):
 
 powershell
 cd D:\Rumo
 git add docs/HANDOFF.md
-git commit -m "docs: handoff da Sessao 55 (Item 10 fechado, file_picker removido, replay animado como proxima prioridade)"
+git commit -m "docs: handoff da Sessao 56 (replay animado inline validado, tela cheia como proxima prioridade)"
 git push
-SEÇÃO 7 — SCRIPTS ÚTEIS (inalterados, com ajuste S55)
-Backend (igual):
+SEÇÃO 7 — SCRIPTS ÚTEIS
+Backend (inalterado):
 
 powershell
 cd D:\Rumo\backend
@@ -125,12 +211,14 @@ docker compose -f docker-compose.test.yml up -d
 .\venv\Scripts\Activate.ps1
 python -m pytest -q          # Esperado: 180 passed
 ruff check .                 # Esperado: All checks passed!
-Flutter analyze:
+Flutter analyze (arquivo específico):
 
 powershell
 cd D:\Rumo\mobile
-& "C:\Users\nasci\flutter\bin\flutter.bat" analyze
-Build APK release:
+& "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\widgets\activity_replay.dart
+& "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\pages\activity_detail_page.dart
+# Esperado: 1 issue (deprecated_member_use do material.dart, conhecido — S56d)
+Build APK release (com workaround S55e):
 
 powershell
 cd D:\Rumo\mobile
@@ -138,67 +226,125 @@ cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" pub get
 & "C:\Users\nasci\flutter\bin\flutter.bat" build apk --release
 # APK gerado em: android\app\build\outputs\apk\release\app-release.apk
-# Copiar manualmente para: build\app\outputs\flutter-apk\app-release.apk (bug do Flutter CLI com AGP 9)
+# NÃO é copiado automaticamente para build\app\outputs\flutter-apk\ (bug Flutter CLI + AGP 9)
+# Copiar manualmente:
+Copy-Item "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk" "$env:USERPROFILE\Desktop\rumo-replay-test.apk" -Force
+# Depois: arrastar o APK da Área de Trabalho para o celular e instalar manualmente
 Leitura de arquivos: <250 linhas: Get-Content <arquivo> -Encoding UTF8; 250–600: 2 partes (| Select-Object -First 250 e | Select-Object -Skip 250); 600+: 3 partes. NUNCA Get-Content arquivo -Skip N (S50a).
 
 SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
-8.1 Fechadas na S55
-Item 10 (Keystore + signingConfigs + APK release validado). ✅
+8.1 Fechadas na S56
+Replay animado inline implementado e validado no Redmi (S56a). ✅
 
-Backup do keystore (pendrive + Drive). ✅
+line_animator descartado com justificativa técnica (S56b). ✅
 
-file_picker removido temporariamente (dívida documentada). ✅
+Correção do handoff da S55 sobre o IgnorePointer (S56c). ✅
 
-8.2 Abertas / pendentes (S56)
-Prioridade 1 — Replay animado do percurso (Flyby/Relive). Mobile + web. Pedido explícito do usuário. Visão técnica na Seção 8.3.
+Warning material.dart identificado como conhecido do ecossistema (S56d). ✅
 
-Prioridade 2 — Atribuição do OSM no mapa (S53d). Antes do release. Usar RichAttributionWidget dentro do Stack ou Positioned — não attributionBuilder no TileLayer.
+8.2 Abertas / pendentes (S57)
+Prioridade 1 — Replay em tela cheia (estilo Strava). Pedido explícito do usuário no fim da S56 (S56e). Visão técnica na Seção 8.4. ~0,5–1 sessão. Não é bloqueador do release.
 
-Prioridade 3 — Teste de restauração do .jks. Extrair do .rar, rodar keytool -list -v, confirmar SHA256 81:C8:....
+Prioridade 2 — Atribuição do OSM no mapa (S53d). Antes do release. Usar RichAttributionWidget dentro do Stack ou Positioned — não attributionBuilder no TileLayer. ~0,1 sessão.
 
-Prioridade 4 — Reativar o file_picker quando o ecossistema Flutter/plugin migrar para AGP 9 (issue flutter/flutter#180137). Restaurar file_picker: ^13.3.3 no pubspec.yaml e o upload_page.dart original (commit c0ce0dd).
+Prioridade 3 — Teste de restauração do .jks. Extrair do .rar, rodar keytool -list -v, confirmar SHA256 81:C8:.... ~0,1 sessão.
 
-8.3 Replay animado do percurso (Flyby/Relive) — visão técnica
-Objetivo: animação de replay do percurso (como Flyby do Strava / Relive), mostrando o deslocamento ao longo do trajeto, com tempo/distância. Vale para qualquer atividade de movimento.
+Prioridade 4 — Reativar o file_picker quando o ecossistema Flutter/plugin migrar para AGP 9 (issue flutter/flutter#180137). Restaurar file_picker: ^13.3.3 no pubspec e o upload_page.dart original (commit c0ce0dd).
 
-Primeiro passo — confirmar o modelo:
+Prioridade 5 — Migração material.dart → material_ui.dart (S56d). Dívida do ecossistema. Só quando o Flutter estabilizar a API do material_ui. Não fazer agora.
 
-powershell
-Get-Content D:\Rumo\mobile\lib\models\activity_track.dart -Encoding UTF8
-Se cada ponto tiver DateTime ou int (epoch), a animação respeita o tempo real (acelera/desacelera conforme o pace). Se só tiver LatLng sem tempo, a animação fica em velocidade constante (menos fiel). Nesse caso, avaliar se o parser GPX/FIT pode passar a incluir o timestamp.
+Backlog pós-release — Replay fiel com pace variável (Opção B). Exige timestamp por ponto no ActivityTrack + parser GPX/FIT + TrackResponse. ~2–3 sessões, risco médio em prod.
 
-Abordagem técnica (mobile):
+Backlog pós-release — Replay no web. Sessão separada. O ActivityReplay é puro Dart (sem código nativo), então deve funcionar no web, mas precisa validar o flutter_map web.
 
-Pacote recomendado: line_animator (pub.dev) — recebe lista de LatLng, calcula porcentagens de distância e retorna ponto interpolado + heading (ângulo) para orientar o marcador. É a solução mais direta para flutter_map.
+Backlog pós-release — Marcador com seta orientada pelo heading (em vez de círculo). Refinamento visual.
 
-Alternativa: flutter_map_animated_polyline (versão 0.0.2, antiga, 0 stars) ou implementação manual com LatLngTween customizado.
+8.3 (Histórico) Replay animado — visão técnica da S55
+Registrada na S55 (Seção 8.3 do handoff anterior). A S56 executou a Opção A (velocidade constante, sem backend). A visão da S55 permanece válida como referência histórica.
 
-Controles: play/pause, velocidade (1×, 2×, 10×, 60×), barra de progresso.
+8.4 Replay em tela cheia (estilo Strava) — visão técnica para a S57
+Objetivo: ao tocar "▶ Reproduzir" na página de detalhe, abrir uma tela dedicada com o mapa ocupando a tela inteira, controles flutuando por cima (play/pause, slider, velocidades, tempo/distância), botão X para fechar. É o comportamento do Flyby do Strava.
 
-Exibir: tempo decorrido + distância percorrida no canto.
+Decisões já tomadas (S56e):
 
-Onde: dentro do ActivityDetailPage, junto ao ActivityMap (modo track), como botão "▶ Reproduzir".
+Leitura 1 (tela cheia), não Leitura 2 (inline maior). Motivo: é o que o Strava faz, evita overflow no ListView do detalhe, e o ActivityReplay já está pronto para ser reaproveitado com height = tela inteira.
 
-Abordagem técnica (web): mesma lógica, mas validar que o flutter_map web renderiza a animação corretamente. O line_animator é puro Dart (sem código nativo), então deve funcionar no web.
+Opção X: tocar "▶ Reproduzir" abre a tela cheia direto. O inline deixa de existir como caminho principal (o _replaying inline atual vira código morto e deve ser removido na S57, ou mantido como fallback se o usuário quiser — decidir na S57).
 
-Etapa 2 (pós-release): splits por km com tempo parcial; se o FIT/GPX tiver laps, destacar cada volta com cor diferente na polyline.
+Botão de fechar: X visível no canto superior esquerdo + Navigator.pop no back do Android (padrão com Navigator.push).
 
-SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S55)
-S21–S54: acordos mantidos. S54 — o usuário reforçou os 5 pontos; o assistente respondeu sobre o limite do site/IA. S54 — decisão de fechamento: handoff ao perceber 70–80% de contexto.
+Controles: os mesmos do inline, flutuando na parte de baixo com fundo semi-transparente.
 
-S55 — o usuário reforçou os 5 pontos no início da sessão. O assistente avisou sobre o limite do site/IA. O usuário aceitou.
+Arquitetura proposta (3 arquivos):
 
-S55 — decisão de fechamento: ao perceber que o contexto estava em ~90% e que o build release estava funcionando, o assistente propôs o handoff. O usuário concordou.
+NOVO — mobile/lib/pages/activity_replay_page.dart
 
-S55 — pedido novo (reforço do S54g): replay animado do percurso (Flyby/Relive) — mobile + web. Confirmado como prioridade 1 da S56.
+ActivityReplayPage (StatelessWidget ou StatefulWidget leve) recebendo ActivityTrack track e Duration? totalDuration.
 
-SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 55)
+Scaffold com body: Stack:
+
+ActivityReplay(track: track, totalDuration: totalDuration, height: MediaQuery.sizeOf(context).height) — ocupa a tela inteira.
+
+Positioned(top: 0, left: 0, child: SafeArea(child: IconButton(Icons.close, onPressed: () => Navigator.of(context).pop()))) — botão X.
+
+Atenção: o ActivityReplay atual monta os controles em Positioned(bottom: 0) dentro do Stack dele. Na tela cheia, isso já funciona (os controles ficam no rodapé da tela). O botão X é o único widget novo por cima. Não precisa mudar o ActivityReplay — ele é reaproveitado como está.
+
+Atenção 2: o ActivityReplay atual tem ClipRRect(borderRadius: 12) e SizedBox(height: widget.height). Na tela cheia, o borderRadius é indesejado (mapa colado nas bordas). Duas opções: (a) adicionar um parâmetro borderRadius no ActivityReplay (default 12, tela cheia passa 0); (b) na tela cheia, envolver em ClipRRect(borderRadius: 0) por fora — mas o interno ainda aplica 12. Recomendação: (a) — adicionar this.borderRadius = 12 no ActivityReplay e usar BorderRadius.circular(widget.borderRadius). Mudança pequena e retrocompatível.
+
+EDITAR — mobile/lib/pages/activity_detail_page.dart
+
+O botão "▶ Reproduzir" deixa de fazer setState(() => _replaying = !_replaying) e passa a fazer Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityReplayPage(track: track, totalDuration: ...))).
+
+O estado _replaying e a condicional no SizedBox(height: 280) saem (o inline deixa de existir). O SizedBox volta a ter sempre ActivityMap(track: track).
+
+O botão "⏹ Parar" inline some (o fechamento é o X da tela cheia).
+
+Decidir na S57: manter o botão "▶ Reproduzir" no cabeçalho "Rota" (recomendado) ou mover para outro lugar.
+
+EDITAR — mobile/lib/widgets/activity_replay.dart
+
+Adicionar final double borderRadius; no construtor (default 12).
+
+Trocar BorderRadius.circular(12) por BorderRadius.circular(widget.borderRadius).
+
+Nada mais muda. A lógica de interpolação, controles, marcador, polylines ficam intactos.
+
+Ordem de execução sugerida para a S57:
+
+Editar activity_replay.dart (adicionar borderRadius). Analyze. Commit.
+
+Criar activity_replay_page.dart. Analyze. Commit.
+
+Editar activity_detail_page.dart (navegação em vez de inline). Analyze. Commit.
+
+Build release + validação no Redmi (mesmo roteiro da S56: build → copiar APK manualmente → instalar → testar).
+
+Se validar: atualizar handoff, calcular prontidão.
+
+Riscos e mitigações:
+
+Risco: o ActivityReplay na tela cheia pode ter os controles sobrepostos pela barra de navegação do Android (gestos). Mitigação: envolver os controles em SafeArea ou adicionar MediaQuery.paddingOf(context).bottom no padding do container de controles.
+
+Risco: o initialCameraFit do FlutterMap pode não recalcular ao mudar de altura (inline 280 → tela cheia). Mitigação: o FlutterMap é reconstruído na nova tela (nova instância), então o initialCameraFit roda de novo. Baixo risco.
+
+Risco: o botão X sobreposto ao mapa pode brigar com o gesto do mapa. Mitigação: o mapa na tela cheia tem InteractiveFlag.none (já é o padrão do ActivityReplay), então não há gesto de mapa para brigar. O X é o único hit target no topo.
+
+SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S56)
+S21–S55: acordos mantidos. S54/S55 — 5 pontos reforçados. S55 — replay animado confirmado como prioridade 1 da S56.
+
+S56 — pedido executado: replay animado inline (S56a). O usuário confirmou "funcionou".
+
+S56 — pedido novo (S56e): "quero que o play fique na tela e que quando aperta no play o mapa fique maior na tela, semelhante ao Strava". Decisão: tela cheia (Seção 8.4). Fica para a S57.
+
+S56 — decisão de fechamento: ao perceber o contexto em ~64-65% e o usuário sinalizar que continuaria amanhã, o assistente propôs o handoff. O usuário concordou.
+
+SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 56)
 Área	%	Observação
 Backend	~95%	inalterado (180 testes, ruff; prod OK)
 Web	~99%	inalterado (prod OK)
-Mobile	~99,5%	Item 10 fechado — assinatura release validada no Redmi. O file_picker está temporariamente fora (upload de GPX/FIT indisponível), mas o resto do app está completo.
+Mobile	~99,5%	inalterado em relação à S55. O replay inline é feature nova validada, mas não muda o % de "pronto para submeter" (não é bloqueador). O upload de GPX/FIT continua indisponível (file_picker removido).
 Bloqueadores não-código	~25%	inalterado (contas Google Play/Apple; keystore OK)
-MVP consolidado	~95%	subiu de 90% para 95% — o bloqueador de código do release foi resolvido. Falta a atribuição do OSM (S53d) e o review final.
+MVP consolidado	~95%	inalterado em relação à S55. O replay inline soma valor, mas o caminho até "pronto para submeter" continua dependendo da atribuição do OSM (S53d) + review final.
 Estimativa até "pronto para submeter":
 
 Atribuição do OSM (S53d): ~0,1 sessão.
@@ -207,33 +353,37 @@ Review final (build release + teste no Redmi): ~0,5 sessão.
 
 Total: ~0,6 sessão.
 
-Replay animado (S54g/S55g): feature nova, ~1–2 sessões. Não é bloqueador do release — pode ser pós-release, se o usuário preferir.
+Replay em tela cheia (S56e): feature nova, ~0,5–1 sessão. Não é bloqueador do release — pode ser pós-release, se o usuário preferir. Mas é o pedido explícito dele para a S57.
 
-SEÇÃO 11 — BACKLOG DA SESSÃO 56 (planejamento)
-Base: repo em 5867eb7. Working tree limpo. APK release assinado validado no Redmi. file_picker removido (upload indisponível).
+SEÇÃO 11 — BACKLOG DA SESSÃO 57 (planejamento)
+Base: repo em 529a717. Working tree limpo. Replay inline validado no Redmi.
 
 Ordem sugerida:
 
-Verificar git status (S48e). Esperado: limpo.
+Verificar git status (S48e). Esperado: limpo em 529a717.
 
-Perguntar ao usuário: replay animado ou atribuição do OSM? Recomendação: replay animado (pedido explícito do usuário).
+Confirmar com o usuário: tela cheia do replay (S56e) é a prioridade 1 da S57? Recomendação: sim (pedido explícito).
 
-Se replay: pedir activity_track.dart primeiro; confirmar se tem timestamp por ponto. Seguir a Seção 8.3.
+Se tela cheia: seguir a Seção 8.4 (3 arquivos, ordem: activity_replay.dart → activity_replay_page.dart → activity_detail_page.dart, com analyze + commit a cada etapa).
 
-Se OSM: seguir a S53d (RichAttributionWidget).
+Build release + validação no Redmi (roteiro da S56).
 
-Não esquecer: teste de restauração do .jks; reativar o file_picker quando o ecossistema migrar.
+Se validar: atualizar handoff, calcular prontidão.
 
-SEÇÃO 12 — RESUMO EXECUTIVO PARA A S56
-Primeiro: git status (S48e). Esperado: limpo em 5867eb7.
+Depois da tela cheia: atribuição do OSM (S53d) e review final do release.
 
-Segundo: perguntar ao usuário: replay animado ou OSM? Recomendação: replay animado.
+Não esquecer: teste de restauração do .jks; reativar o file_picker quando o ecossistema migrar; migração material.dart → material_ui.dart (dívida do ecossistema, S56d).
 
-Se replay: pedir activity_track.dart primeiro; confirmar se tem timestamp por ponto. Usar line_animator (pub.dev) para a animação no flutter_map. Seguir a Seção 8.3.
+SEÇÃO 12 — RESUMO EXECUTIVO PARA A S57
+Primeiro: git status (S48e). Esperado: limpo em 529a717.
+
+Segundo: confirmar com o usuário que a prioridade é a tela cheia do replay (S56e).
+
+Se tela cheia: seguir a Seção 8.4. Ordem: activity_replay.dart (adicionar borderRadius) → activity_replay_page.dart (novo) → activity_detail_page.dart (navegação em vez de inline). Analyze + commit a cada etapa. Build + validação no Redmi no fim.
 
 Se OSM: RichAttributionWidget no Stack do mapa.
 
-Não esquecer: teste de restauração do .jks; reativar o file_picker quando o ecossistema migrar (issue flutter/flutter#180137).
+Não esquecer: teste de restauração do .jks; reativar o file_picker quando o ecossistema migrar (issue flutter/flutter#180137); migração material.dart → material_ui.dart (S56d).
 
 O que NÃO fazer:
 
@@ -249,32 +399,27 @@ Usar Get-Content -Skip no PS 5.1 (S50a).
 
 Usar attributionBuilder no TileLayer (S53d).
 
-Assumir que a faixa "DEBUG" é bug (S53e — some no release).
+Assumir que a faixa "DEBUG" é bug (S53e).
 
 Usar dart.exe com caminho completo (S54).
 
 Tentar adb install/adb uninstall (S54e).
 
-Assumir que HitTestBehavior.opaque resolve toque no mapa no mobile (S54a — precisa do IgnorePointer).
+Assumir que o IgnorePointer do S54a existe no código (S56c — não existe; o fix real está no activity_card.dart, não é IgnorePointer).
 
-Deixar o flutter_native_splash:create mexer no web sem reverter (S54d).
+Tentar adicionar line_animator (S56b — conflito de dependência com latlong2: ^0.10.1; a interpolação é manual no activity_replay.dart).
 
-S55 — novas lições:
+Trocar material.dart por material_ui.dart agora (S56d — warning do ecossistema, quebraria consistência; registrar como dívida).
 
-Não tentar override de android_file_picker para versões que não existem.
-
-Não misturar android.builtInKotlin=true com kotlin-android no app.
-
-Não colocar o conteúdo do app/build.gradle.kts no build.gradle.kts raiz (ou vice-versa).
-
-Não insistir no build quando o erro é sempre o mesmo (Extension flutter does not exist) — é incompatibilidade do plugin com AGP 9.
-
-Não confiar no PR oficial do Flutter sem verificar a versão exata do AGP que ele validou.
-
-Não assumir que o flutter upgrade resolve tudo.
-
-O storeFile no key.properties é resolvido a partir do diretório do key.properties (mobile/android/), não do app/. Dois níveis (../../keys/) está correto.
-
-O Flutter CLI 3.50.1 não copia o APK release para flutter-apk/ com AGP 9 (bug). Copiar manualmente.
+Rodar o Copy-Item do APK sem conferir o Test-Path (S56 — o APK correto está em android\app\build\outputs\apk\release\, não em build\app\outputs\flutter-apk\; conferir com Test-Path antes de copiar).
 
 Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
+
+Percentual de prontidão (acordo 4 — entrega após o handoff)
+Área	% atual	Estimativa até "pronto para submeter"
+Backend	~95%	inalterado (180 testes, ruff, prod OK)
+Web	~99%	inalterado (prod OK)
+Mobile	~99,5%	inalterado em relação à S55. O replay inline valida, mas não muda o % de "pronto para submeter" (não é bloqueador). Upload GPX/FIT indisponível (file_picker removido).
+Bloqueadores não-código	~25%	inalterado (contas Google Play/Apple; keystore OK)
+MVP consolidado	~95%	inalterado. Falta atribuição OSM (S53d) + review final.
+Estimativa até "pronto para submeter": ~0,6 sessão (OSM ~0,1 + review final ~0,5). Tela cheia do replay: ~0,5–1 sessão, não é bloqueador — pode ser pós-release, mas é o pedido explícito para a S57.
