@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../models/activity.dart';
 import '../models/activity_track.dart';
 import '../models/comment.dart';
+import '../pages/activity_replay_page.dart';
 import '../services/api.dart';
 import '../services/auth_service.dart';
 import '../utils/download.dart'; // [Sessão 37] saveAndShare
 import '../utils/error_message.dart'; // [S48-10.1]
 import '../widgets/activity_map.dart';
-import '../widgets/activity_replay.dart';
 import '../widgets/like_button.dart';
 
 class ActivityDetailPage extends StatefulWidget {
@@ -44,9 +44,6 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
   ActivityTrack? _track;
   bool _trackLoading = false;
   String? _trackError;
-
-  // [Sessão 56] Replay animado do percurso (Flyby/Relive).
-  bool _replaying = false;
 
   // [Sessão 37] Estado do menu de export (CSV/GPX).
   bool _exporting = false;
@@ -436,17 +433,25 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
           const SizedBox(width: 6),
           Text('Rota', style: theme.textTheme.titleMedium),
           const Spacer(),
-          // [Sessão 56] Replay animado do percurso (Flyby/Relive).
+          // [Sessão 57] Replay em tela cheia (estilo Strava Flyby).
+          // Toca "▶ Reproduzir" → abre ActivityReplayPage em tela cheia.
           if (track.hasPolyline)
             TextButton.icon(
               onPressed: () {
-                setState(() => _replaying = !_replaying);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ActivityReplayPage(
+                      track: track,
+                      totalDuration: _activity?.durationS != null
+                          ? Duration(seconds: _activity!.durationS!)
+                          : null,
+                      title: _activity?.title ?? _activity?.typeLabel,
+                    ),
+                  ),
+                );
               },
-              icon: Icon(
-                _replaying ? Icons.stop : Icons.play_arrow,
-                size: 18,
-              ),
-              label: Text(_replaying ? 'Parar' : 'Reproduzir'),
+              icon: const Icon(Icons.play_arrow, size: 18),
+              label: const Text('Reproduzir'),
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -469,15 +474,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
         child: SizedBox(
           width: double.infinity,
           height: 280, // Altura fixa para o mapa, evita conflito com ListView
-          child: _replaying
-              ? ActivityReplay(
-                  track: track,
-                  totalDuration: _activity?.durationS != null
-                      ? Duration(seconds: _activity!.durationS!)
-                      : null,
-                  height: 280,
-                )
-              : ActivityMap(track: track),
+          child: ActivityMap(track: track),
         ),
       ),
     ];
