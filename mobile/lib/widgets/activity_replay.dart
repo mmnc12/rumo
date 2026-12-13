@@ -12,8 +12,12 @@ import '../models/activity_track.dart';
 ///
 /// - Mapa FIXO no MVP (sem `MapController`, sem "mapa persegue").
 /// - Interpolação manual por distância acumulada (sem `line_animator`).
-/// - `totalDuration` opcional: se fornecido, mostra tempo decorrido
-///   estimado (`totalDuration * progresso`); se null, mostra só distância.
+/// - `totalDuration` opcional: se fornecido e > 0, mostra tempo decorrido
+///   real (`totalDuration * progresso`). Se null ou zero, tenta estimar
+///   por `avgSpeedMps` (prefixo `~`); se também null, mostra `—`.
+/// - [Sessão 57] Toggle OSM ↔ Esri World Imagery (satélite).
+///   Esri é gratuito para apps sem receita e <1M tiles/mês; revisar
+///   licença antes de monetizar o Rumo.
 class ActivityReplay extends StatefulWidget {
   const ActivityReplay({
     super.key,
@@ -21,6 +25,8 @@ class ActivityReplay extends StatefulWidget {
     this.totalDuration,
     this.height = 280,
     this.borderRadius = 12,
+    this.paceLabel,
+    this.avgSpeedMps,
   });
 
   final ActivityTrack track;
@@ -32,6 +38,15 @@ class ActivityReplay extends StatefulWidget {
   /// Padrão 12 (uso inline no detalhe da atividade). Na tela cheia
   /// (Sessão 57), passar `0` para o mapa colar nas bordas.
   final double borderRadius;
+
+  /// Rótulo de pace médio já formatado (ex.: `5:30 /km`).
+  /// Vem de `Activity.paceLabel`. Se null, cai para velocidade média.
+  final String? paceLabel;
+
+  /// Velocidade média em m/s. Usada (a) como fallback do tempo decorrido
+  /// quando `totalDuration` é null/zero e (b) como métrica no rodapé
+  /// quando `paceLabel` é null.
+  final double? avgSpeedMps;
 
   @override
   State<ActivityReplay> createState() => _ActivityReplayState();
@@ -49,8 +64,22 @@ class _ActivityReplayState extends State<ActivityReplay>
   double _speed = 1;
   bool _isPlaying = false;
 
+  /// [Sessão 57] Modo satélite (Esri World Imagery) vs. OSM padrão.
+  bool _satellite = false;
+
   /// Duração base do replay em velocidade 1×.
   static const Duration _baseDuration = Duration(seconds: 10);
+
+  // [Sessão 57] URLs dos tiles. Atenção: o Esri usa {z}/{y}/{x} (ordem
+  // diferente do OSM, que é {z}/{x}/{y}). O `flutter_map` aceita qualquer
+  // ordem nos placeholders — não é bug.
+  static const String _osmUrl =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const String _esriUrl =
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  static const String _osmAttribution = '© OpenStreetMap contributors';
+  static const String _esriAttribution =
+      'Esri, Maxar, Earthstar Geographics';
 
   @override
   void initState() {
@@ -120,6 +149,10 @@ class _ActivityReplayState extends State<ActivityReplay>
     }
   }
 
+  void _toggleSatellite() {
+    setState(() => _satellite = !_satellite);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -173,7 +206,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: _satellite ? _esriUrl : _osmUrl,
           userAgentPackageName: 'com.rumo.mobile',
         ),
         // Polyline restante (cinza) — o trajeto inteiro como fundo.
@@ -221,6 +254,50 @@ class _ActivityReplayState extends State<ActivityReplay>
               ),
             ],
           ),
+        // [Sessão 57] Atribuição mínima (obrigatória por ToS).
+        // Canto inferior DIREITO para não brigar com o botão de satélite
+        // (topo direito) nem com o X (topo esquerdo).
+        Positioned(
+          right: 4,
+          bottom: 4,
+          child: IgnorePointer(
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                _satellite ? _esriAttribution : _osmAttribution,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                ),
+              ),
+            ),
+          ),
+        ),
+        // [Sessão 57] Botão de toggle OSM ↔ Satélite (topo direito).
+        Positioned(
+          top: 8,
+          right: 8,
+          child: Material(
+            color: Colors.black.withValues(alpha: 0.55),
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: IconButton(
+              icon: Icon(
+                _satellite ? Icons.map_outlined : Icons.satellite_alt,
+                color: Colors.white,
+              ),
+              tooltip: _satellite
+                  ? 'Ver mapa (OSM)'
+                  : 'Ver satélite (Esri)',
+              onPressed: _toggleSatellite,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -236,7 +313,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       right: 0,
       bottom: 0,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface.withValues(alpha: 0.92),
           borderRadius: BorderRadius.vertical(
@@ -264,22 +341,48 @@ class _ActivityReplayState extends State<ActivityReplay>
               ],
             ),
             const SizedBox(height: 4),
+            // [Sessão 57] Rodapé com 3 métricas: tempo · pace/vel · distância.
+            // `spaceEvenly` distribui sem colar nas bordas (ajuste pedido
+            // pelo usuário: "muito na extremidade do lado direito e esquerdo").
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text(
-                  _formatElapsed(snapshot),
-                  style: theme.textTheme.bodySmall,
+                _buildMetric(
+                  theme,
+                  icon: Icons.timer_outlined,
+                  value: _formatElapsed(snapshot),
                 ),
-                Text(
-                  _formatDistance(snapshot),
-                  style: theme.textTheme.bodySmall,
+                _buildMetric(
+                  theme,
+                  icon: Icons.speed,
+                  value: _formatPaceOrSpeed(),
+                ),
+                _buildMetric(
+                  theme,
+                  icon: Icons.straighten,
+                  value: _formatDistance(snapshot),
                 ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// [Sessão 57] Pequeno widget de métrica (ícone + texto) para o rodapé.
+  Widget _buildMetric(
+    ThemeData theme, {
+    required IconData icon,
+    required String value,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: theme.colorScheme.primary),
+        const SizedBox(width: 4),
+        Text(value, style: theme.textTheme.bodySmall),
+      ],
     );
   }
 
@@ -302,17 +405,44 @@ class _ActivityReplayState extends State<ActivityReplay>
     );
   }
 
+  /// [Sessão 57] Tempo decorrido com fallback.
+  ///
+  /// 1. `totalDuration != null && > 0` → tempo real (`totalDuration * progresso`).
+  /// 2. Senão, `avgSpeedMps != null && > 0` → estima por distância percorrida.
+  /// 3. Senão → `—`.
   String _formatElapsed(_ReplaySnapshot snapshot) {
     final total = widget.totalDuration;
-    if (total == null) return '—';
-    final elapsed = total * snapshot.progress;
-    final h = elapsed.inHours;
-    final m = elapsed.inMinutes.remainder(60);
-    final s = elapsed.inSeconds.remainder(60);
-    if (h > 0) {
-      return '${h}h ${m.toString().padLeft(2, '0')}min';
+    if (total != null && total > Duration.zero) {
+      final elapsed = total * snapshot.progress;
+      final h = elapsed.inHours;
+      final m = elapsed.inMinutes.remainder(60);
+      final s = elapsed.inSeconds.remainder(60);
+      if (h > 0) {
+        return '${h}h ${m.toString().padLeft(2, '0')}min';
+      }
+      return '${m}min ${s.toString().padLeft(2, '0')}s';
     }
-    return '${m}min ${s.toString().padLeft(2, '0')}s';
+
+    final speed = widget.avgSpeedMps;
+    if (speed != null && speed > 0) {
+      final estimatedS = snapshot.traveledM / speed;
+      final m = (estimatedS ~/ 60);
+      final s = (estimatedS % 60).round();
+      return '~${m}min ${s.toString().padLeft(2, '0')}s';
+    }
+
+    return '—';
+  }
+
+  /// [Sessão 57] Pace médio (se disponível) ou velocidade média.
+  String _formatPaceOrSpeed() {
+    final pace = widget.paceLabel;
+    if (pace != null && pace.isNotEmpty) return pace;
+    final speed = widget.avgSpeedMps;
+    if (speed != null && speed > 0) {
+      return '${(speed * 3.6).toStringAsFixed(1)} km/h';
+    }
+    return '—';
   }
 
   String _formatDistance(_ReplaySnapshot snapshot) {
