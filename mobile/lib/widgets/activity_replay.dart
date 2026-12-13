@@ -20,11 +20,18 @@ class ActivityReplay extends StatefulWidget {
     required this.track,
     this.totalDuration,
     this.height = 280,
+    this.borderRadius = 12,
   });
 
   final ActivityTrack track;
   final Duration? totalDuration;
   final double height;
+
+  /// Raio dos cantos do mapa e do rodapé de controles.
+  ///
+  /// Padrão 12 (uso inline no detalhe da atividade). Na tela cheia
+  /// (Sessão 57), passar `0` para o mapa colar nas bordas.
+  final double borderRadius;
 
   @override
   State<ActivityReplay> createState() => _ActivityReplayState();
@@ -121,7 +128,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       width: double.infinity,
       height: widget.height,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(widget.borderRadius),
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
@@ -232,8 +239,8 @@ class _ActivityReplayState extends State<ActivityReplay>
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface.withValues(alpha: 0.92),
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(12),
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(widget.borderRadius),
           ),
         ),
         child: Column(
