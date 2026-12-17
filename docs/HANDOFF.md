@@ -1,83 +1,94 @@
-HANDOFF — SESSÃO 57 (para a Sessão 58)
+HANDOFF — SESSÃO 58 (para a Sessão 59)
 SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
 
-Regra de ouro (S21–S57, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
-Acordos da Sessão 57 (registrados no início e mantidos)
+Regra de ouro (S21–S58, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
+Acordos da Sessão 58 (registrados no início e mantidos)
 
-    Seguir as recomendações do assistente como plano padrão. Se recomendar A em vez de B, o plano é A. Para B, o usuário diz explicitamente. O usuário reforçou na S57: "sempre faremos o que você recomendar".
+    Seguir as recomendações do assistente como plano padrão. Se recomendar A em vez de B, o plano é A. Para B, o usuário diz explicitamente. Reforçado na S58: "sempre faremos o que você recomendar".
 
     Código sempre completo, mesmo em alteração parcial. Nada de diff parcial, nada de "… (resto igual)". Regra S47a continua: não reconstruir arquivo a partir de pedaço.
 
-    Handoff completo ao chegar em 70–80% do contexto. Não esperar 90%. Na S57, o handoff foi feito em ~75%.
+    Handoff completo ao chegar em 70–80% do contexto. Não esperar 90%. Na S58, o handoff foi feito em ~75%.
 
     Percentual de prontidão ao final do chat, depois do handoff (Seção 10).
 
-    Aviso de limite do chat (mensurável) + declaração de que o limite do site/IA NÃO é mensurável. O que garante: aviso de contexto alto + commits pequenos a cada etapa validada. O usuário pediu explicitamente na S57 que o assistente avise se o chat for acabar no meio do código, não só pelo limite do chat, mas pelo limite do site. Resposta registrada: o limite do chat é mensurável (dispara handoff em 70–80%); o limite do site/IA não é mensurável pelo assistente; a mitigação é commit a cada etapa validada, para que nada se perca se o site cortar.
+    Aviso de limite do chat (mensurável) + declaração de que o limite do site/IA NÃO é mensurável. O usuário pediu explicitamente na S57 que o assistente avise se o chat for acabar no meio do código. Resposta registrada na S58: o limite do chat é mensurável (dispara handoff em 70–80%); o limite do site/IA não é mensurável pelo assistente; a mitigação é commit a cada etapa validada, para que nada se perca se o site cortar.
 
-Regras críticas mantidas (S47–S56)
+Regras críticas mantidas (S47–S57)
 
-S47a–g (auth, pytest, Docker, ApiException, AuthService); S48a–e (leitura em partes, friendlyErrorMessage, verificar antes de assumir); S49a–d; S50a–e (Get-Content -Skip no Select-Object, nunca no Get-Content); S51a–f; S52a–g; S53a–f; S54a–g; S55a–g (keystore, file_picker removido, Flutter 3.50.1, AGP 9); S56a–e (replay inline validado, line_animator descartado, correção do IgnorePointer, warning material.dart, tela cheia solicitada).
-Adições S57 (NOVAS — esta sessão)
+S47a–g (auth, pytest, Docker, ApiException, AuthService); S48a–e (leitura em partes, friendlyErrorMessage, verificar antes de assumir); S49a–d; S50a–e (Get-Content -Skip no Select-Object, nunca no Get-Content); S51a–f; S52a–g; S53a–f; S54a–g; S55a–g (keystore, file_picker removido, Flutter 3.50.1, AGP 9); S56a–e (replay inline validado, line_animator descartado, correção do IgnorePointer, warning material.dart, tela cheia solicitada); S57a–f (tela cheia validada, toggle satélite/tempo/pace commitados, etapas 2.2/2.3 pendentes).
+Adições S58 (NOVAS — esta sessão)
 
-    S57a — Tela cheia do replay implementada e validada no Redmi. O pedido da S56e foi executado: ActivityReplayPage (novo), ActivityReplay aceita borderRadius (tela cheia passa 0), activity_detail_page.dart navega via Navigator.push em vez de inline. Validado no Redmi: "melhorou, já está na tela todos". A tela cheia está fechada.
+    S58a — Etapa 2.2 commitada (b8698ab): ActivityReplayPage (activity_replay_page.dart) ganhou os params paceLabel (String?) e avgSpeedMps (double?) no construtor e repassa os dois ao ActivityReplay. Retrocompatível (ambos opcionais, default null).
 
-    S57b — Novos pedidos do usuário (em aberto para a S58): (1) visualização satélite; (2) tempo decorrido (o replay "só marcava o km"); (3) pace e "entre outras" (pace médio, velocidade média); (4) ajuste visual do rodapé ("muito na extremidade do lado direito e esquerdo"). O usuário autorizou o assistente a completar as ideias.
+    S58b — Etapa 2.3 commitada (dddf099): activity_detail_page.dart — o Navigator.push do botão "▶ Reproduzir" (dentro do _buildTrackSection) passou a passar paceLabel: _activity?.paceLabel e avgSpeedMps: _activity?.avgSpeedMps ao ActivityReplayPage. Comentário [Sessão 58] adicionado acima do if (track.hasPolyline).
 
-    S57c — Decisão do satélite: Esri World Imagery. Gratuito, sem chave, sem cartão, com atribuição obrigatória. Pendência registrada: Esri é gratuito para apps sem receita e <1M tiles/mês; antes de monetizar o Rumo, revisar a licença do Esri ou trocar de provedor. A atribuição mínima usada é Esri, Maxar, Earthstar Geographics (OSM: © OpenStreetMap contributors). A URL do Esri usa {z}/{y}/{x} (ordem diferente do OSM, {z}/{x}/{y}) — não é bug.
+    S58c — Validação no Redmi (S58): OK. "Tudo aconteceu como esperado em 2D fixo" — toggle satélite, tempo com fallback, pace/velocidade, layout spaceEvenly. A feature de satélite/tempo/pace está FECHADA e VALIDADA.
 
-    S57d — Etapa 2.1 commitada (6231e35): ActivityReplay ganhou (a) toggle OSM ↔ Esri (botão no topo direito + atribuição no canto inferior direito), (b) _formatElapsed com fallback por avgSpeedMps (se totalDuration null ou zero), (c) rodapé com 3 métricas (tempo · pace/velocidade · distância) em spaceEvenly com padding lateral 16, (d) novos params paceLabel (String?) e avgSpeedMps (double?). Retrocompatível: a página de detalhe e a tela cheia ainda não passam esses params, então pace/velocidade mostra — e o fallback de tempo não dispara — mas nada quebrou.
+    S58d — Push dos 7 commits da S57/S58 (dc92de0 → dddf099) para origin/main. Confirmado: d4d7040..dddf099 main -> main. origin/main agora está em dddf099.
 
-    S57e — PENDENTE para a S58 (prioridade 1): etapas 2.2 e 2.3 (repassar paceLabel e avgSpeedMps da Activity para o ActivityReplay através da ActivityReplayPage e do Navigator.push do detalhe), build release e validação no Redmi. Sem 2.2/2.3, o toggle de satélite funciona, mas pace/velocidade e o fallback de tempo não chegam na tela.
+    S58e — Atribuição completa OSM/Esri commitada (b765f2a): activity_replay.dart — a atribuição mínima (Text 9px no canto inferior direito, S57d) foi substituída por RichAttributionWidget (do flutter_map, sem import novo) dentro do FlutterMap.children, com alignment: AttributionAlignment.bottomRight, showFlutterMapAttribution: false, attributions: [TextSourceAttribution(_satellite ? _esriAttribution : _osmAttribution)]. Um único widget que troca o conteúdo conforme o modo OSM/Esri (recomendação registrada na S58). onTap (abrir licença do provedor) ficou de fora para não introduzir url_launcher sem confirmar o pubspec.yaml.
 
-    S57f — Backlog da S58 detalhado na Seção 8.2.
+    S58f — PENDENTE para a S59 (prioridade 1): build release + validação no Redmi da atribuição completa (commit b765f2a) + push do commit b765f2a (NÃO pushado ainda — o usuário disse "ainda não fiz o push"). Roteiro: ⓘ no canto inferior direito, expande ao tocar, mostra "© OpenStreetMap contributors" (OSM) ou "Esri, Maxar, Earthstar Geographics" (Esri), sem crédito "flutter_map", não briga com toggle/X/rodapé. Se validar → git push (sobe b765f2a + o commit do handoff S58).
+
+    S58g — Esclarecimento sobre o 3D/Flyover do Strava: o efeito "360 graus" é o Flyover 3D do Strava (câmera com pitch/bearing dinâmicos, sobrevoo da rota), exclusivo do app Strava, exige assinatura paga (Strava Premium), em beta. O Rumo em 2D funciona do mesmo jeito (replay animado, marcador, tempo, pace, distância, satélite, atribuição). O Rumo PODE implementar 3D no flutter_map SEM PAGAR NADA (o 3D do Strava é pago para o Strava, não para o Rumo). É feature nova (~1–2 sessões, risco médio), não ajuste.
+
+    S58i — PEDIDO ATIVO DO USUÁRIO (S58): Rumo em 3D estilo Strava Flyover. Registrado após o usuário testar no Redmi e confirmar que "ainda está 2D": "tem como colocar o Rumo em 3D semelhante ao Strava". Tecnicamente possível no flutter_map (pitch/bearing/animateCamera), sem pagar nada. Feature nova (~1–2 sessões, risco médio). Backlog pós-release (Seção 8.2). NÃO é bloqueador. Decidir na S59 se prioriza antes ou depois do release.
+
+    S58h — Backlog da S59 detalhado na Seção 8.2.
 
 SEÇÃO 1 — TL;DR para quem chega agora
 
-Estado do repo no fim da S57: HEAD == 6231e35. Working tree limpo. origin/main está em d4d7040 — os 4 commits da S57 ainda NÃO foram pushados (dc92de0, 8de1aa8, 0bf9254, 6231e35). Decidir na S58 se pusha antes ou depois de validar no Redmi (recomendação: depois de validar, para não empurrar algo que pode precisar de fix).
-O que a S57 fez
+Estado do repo no fim da S58: HEAD == b765f2a (atribuição completa). Working tree limpo. origin/main está em dddf099 — o commit b765f2a (atribuição) ainda NÃO foi pushado (o usuário disse "ainda não fiz o push"). O commit do handoff S58 (este arquivo) também não foi commitado ainda — vai ser commitado na S59, junto com o push da atribuição.
 
-    Confirmou o estado do repo (d4d7040, árvore limpa) e a prioridade (tela cheia, S56e).
+O que a S58 fez
 
-    Leu activity_replay.dart (391 linhas, 2 partes) — base da etapa 1.1.
+    Confirmou o estado do repo (6231e35, origin/main d4d7040, docs/HANDOFF.md modificado). O handoff da S57 foi commitado (66d091f).
 
-    Etapa 1.1 — commit dc92de0: ActivityReplay ganhou final double borderRadius (default 12; tela cheia passa 0). ClipRRect e o rodapé dos controles passaram a usar widget.borderRadius.
+    Leu activity_replay_page.dart (68 linhas, 1 parte).
 
-    Leu activity_detail_page.dart (676 linhas, 3 partes) e activity_track.dart (46 linhas, 1 parte) — para a etapa 1.2 não inventar contrato.
+    Etapa 2.2 — commit b8698ab: ActivityReplayPage ganhou paceLabel (String?) e avgSpeedMps (double?) no construtor e repassa ao ActivityReplay.
 
-    Etapa 1.2 — commit 8de1aa8: criou mobile/lib/pages/activity_replay_page.dart (novo, camada mobile): Scaffold preto + SafeArea + Stack com ActivityReplay(height: tela inteira, borderRadius: 0) + botão X (Navigator.pop) + título opcional.
+    Leu activity_detail_page.dart (676 linhas, 3 partes).
 
-    Etapa 1.3 — commit 0bf9254: activity_detail_page.dart — o botão "▶ Reproduzir" virou Navigator.push(ActivityReplayPage(...)); o estado _replaying e a condicional inline saíram; o SizedBox(height: 280) voltou a ser sempre ActivityMap. Import do activity_replay.dart saiu, entrou activity_replay_page.dart.
+    Etapa 2.3 — commit dddf099: activity_detail_page.dart — Navigator.push do botão "▶ Reproduzir" passa paceLabel e avgSpeedMps ao ActivityReplayPage.
 
-    Validou no Redmi (S57a): tela cheia funcionando, mapa ocupando a tela, X, controles no rodapé. "Melhorou, já está na tela todos."
+    Validou no Redmi (S58c): "tudo aconteceu como esperado em 2D fixo". Feature de satélite/tempo/pace FECHADA e VALIDADA.
 
-    Etapa 2.1 — commit 6231e35: activity_replay.dart ganhou toggle OSM ↔ Esri (S57c), fallback de tempo por avgSpeedMps, rodapé com 3 métricas (tempo · pace/vel · distância) em spaceEvenly, padding lateral 16, e os novos params paceLabel/avgSpeedMps.
+    Push dos 7 commits (dc92de0 → dddf099) para origin/main (S58d). Confirmado.
 
-    Handoff (esta sessão): feito em ~75% de contexto, antes de partir para a 2.2/2.3, para não morrer no meio do código (pedido explícito do usuário).
+    Leu activity_replay.dart (503 linhas, 2 partes).
 
-O que a S57 NÃO fez (fica para a S58)
+    Atribuição completa — commit b765f2a: RichAttributionWidget substitui a atribuição mínima (Text 9px). Um único widget que troca OSM/Esri conforme o modo.
 
-    Etapa 2.2 — activity_replay_page.dart repassar paceLabel e avgSpeedMps da Activity para o ActivityReplay. ~2 linhas.
+    Registrou o pedido ativo do 3D (S58i) após o usuário testar no Redmi e confirmar que "ainda está 2D".
 
-    Etapa 2.3 — activity_detail_page.dart passar paceLabel: _activity?.paceLabel e avgSpeedMps: _activity?.avgSpeedMps no Navigator.push. ~2 linhas.
+    Handoff (esta sessão): feito em ~78% de contexto, antes de partir para o build+validação da atribuição, para não morrer no meio do código (acordo 3).
 
-    Build release + validação no Redmi das 3 etapas juntas (2.1 + 2.2 + 2.3). Só faz sentido depois de 2.2/2.3.
+O que a S58 NÃO fez (fica para a S59)
 
-    Atribuição OSM completa (S53d) — antes do release. O Esri já tem atribuição mínima (S57c), mas o OSM completo (RichAttributionWidget) e a atribuição Esri completa ficam para a S58.
+    Build release + validação no Redmi da atribuição completa (b765f2a). ⚠️ PRIORIDADE 1.
+
+    Push do commit b765f2a (atribuição) — NÃO pushado. Recomendação: depois de validar no Redmi.
+
+    Commit do handoff S58 (este arquivo) — vai ser commitado na S59, junto com o push.
+
+    Decidir se o 3D (S58i) é priorizado antes ou depois do release. Recomendação: depois.
 
     Teste de restauração do .jks — pendente.
 
-    Review final do release.
+    Review final do release — pendente.
 
-    Push dos 4 commits da S57 para origin/main.
+    Backlog pós-release: Flyover 3D (S58i — PEDIDO ATIVO), replay fiel com pace variável (Opção B), replay no web, marcador com seta, file_picker (AGP 9), material.dart → material_ui.dart (S56d).
 
-Ação imediata da S58
+Ação imediata da S59
 powershell
 
 cd D:\Rumo
 git log --oneline -5
 git status --short --untracked-files=all
 
-Esperado: HEAD == 6231e35, origin/main == d4d7040 (4 commits da S57 à frente), working tree limpo. Confirmar com o usuário se pusha antes ou depois de validar (recomendação: depois). Depois, seguir a Seção 8.2 para a etapa 2.2.
+Esperado: HEAD == b765f2a, origin/main == dddf099 (1 commit à frente: b765f2a atribuição), working tree limpo (ou com docs/HANDOFF.md modificado se o handoff S58 não foi commitado ainda — nesse caso, commitar primeiro). Depois, seguir a Seção 8.2 para o build+validação da atribuição.
 SEÇÃO 2 — PRODUÇÃO E AMBIENTE
 
     Backend: https://rumo-api-5s0b.onrender.com
@@ -98,130 +109,99 @@ SEÇÃO 2 — PRODUÇÃO E AMBIENTE
 
     Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (S54e). Instalação manual do APK (build → copiar para o celular → instalar).
 
-Git ao fim da S57
+Git ao fim da S58
 text
 
-6231e35 (HEAD -> main) feat(mobile): replay com toggle satelite (Esri), tempo com fallback e pace/velocidade no rodape (Sessao 57)
+b765f2a (HEAD -> main) feat(mobile): atribuicao completa OSM/Esri via RichAttributionWidget (Sessao 58)
+dddf099 (origin/main) feat(mobile): detalhe passa paceLabel e avgSpeedMps ao ActivityReplayPage (Sessao 58)
+b8698ab feat(mobile): ActivityReplayPage repassa paceLabel e avgSpeedMps ao ActivityReplay (Sessao 58)
+66d091f docs: handoff da Sessao 57 (tela cheia validada, toggle satelite/tempo/pace commitados, etapas 2.2/2.3 pendentes)
+6231e35 feat(mobile): replay com toggle satelite (Esri), tempo com fallback e pace/velocidade no rodape (Sessao 57)
 0bf9254 feat(mobile): botao Reproduzir abre ActivityReplayPage em tela cheia (remove inline) (Sessao 57)
 8de1aa8 feat(mobile): ActivityReplayPage (tela cheia do replay estilo Strava) (Sessao 57)
 dc92de0 feat(mobile): ActivityReplay aceita borderRadius (tela cheia passa 0) (Sessao 57)
-d4d7040 (origin/main) docs: handoff da Sessao 56 (replay animado inline validado, tela cheia como proxima prioridade)
-529a717 feat(mobile): integra replay animado no detalhe da atividade (botao Reproduzir/Parar) (Sessao 56)
+d4d7040 (origin/main antes do push da S58) docs: handoff da Sessao 56
 
-Atenção: origin/main está em d4d7040. Os 4 commits da S57 não foram pushados. Push pendente para a S58 (após validação no Redmi).
-SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 57 (detalhado)
-3.1 Etapa 1.1 — activity_replay.dart aceita borderRadius (dc92de0)
+Atenção: origin/main está em dddf099. O commit b765f2a (atribuição) NÃO foi pushado. Push pendente para a S59, após validação no Redmi da atribuição. O commit do handoff S58 (este arquivo) também está pendente (será feito na S59).
+SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 58 (detalhado)
+3.1 Commit do handoff da S57 (66d091f)
 
-Arquivo: mobile/lib/widgets/activity_replay.dart (camada mobile, existente, editado).
+Arquivo: docs/HANDOFF.md. O handoff da S57 estava modificado no working tree (não commitado). Commitado no início da S58:
+
+powershell
+git add docs/HANDOFF.md
+git commit -m "docs: handoff da Sessao 57 (tela cheia validada, toggle satelite/tempo/pace commitados, etapas 2.2/2.3 pendentes)"
+
+3.2 Etapa 2.2 — activity_replay_page.dart (b8698ab)
+
+Arquivo: mobile/lib/pages/activity_replay_page.dart (68 → 88 linhas, editado).
 
 Mudanças:
 
-    Novo campo final double borderRadius; no construtor, default 12.
+    Novos campos: final String? paceLabel; e final double? avgSpeedMps; no construtor (opcionais, default null — retrocompatível).
 
-    ClipRRect(borderRadius: BorderRadius.circular(12)) → BorderRadius.circular(widget.borderRadius).
+    ActivityReplay(...) no build passou a receber paceLabel: paceLabel, e avgSpeedMps: avgSpeedMps,.
 
-    O Container dos controles usava BorderRadius.vertical(bottom: Radius.circular(12)) fixo; trocado para Radius.circular(widget.borderRadius) (senão o rodapé fica com canto arredondado "solto" na tela cheia).
+    Doc comment da classe ganhou parágrafo [Sessão 58] explicando o repasse.
 
-Por que: a tela cheia precisa de borderRadius: 0 (mapa colado nas bordas). Sem isso, o ClipRRect externo arredondaria os cantos da tela inteira.
+Retrocompatível: os dois params são opcionais, então o uso atual (que não passa nada) continua compilando e funcionando igual. O detalhe (etapa 2.3) é quem passa os valores.
+3.3 Etapa 2.3 — activity_detail_page.dart (dddf099)
 
-Retrocompatível: o uso inline (que ainda existia na S56 e foi removido na 1.3) e a ActivityReplayPage passam o default 12 quando não especificam.
-3.2 Etapa 1.2 — activity_replay_page.dart (novo, 8de1aa8)
+Arquivo: mobile/lib/pages/activity_detail_page.dart (676 linhas, editado, 7 inserções / 2 deleções).
 
-Arquivo: mobile/lib/pages/activity_replay_page.dart (camada mobile, novo).
+Mudança cirúrgica: no _buildTrackSection, dentro do TextButton.icon(onPressed: ...) do botão "▶ Reproduzir", o Navigator.push passou a passar:
 
-Estrutura:
+dart
+paceLabel: _activity?.paceLabel,
+avgSpeedMps: _activity?.avgSpeedMps,
 
-    ActivityReplayPage (StatelessWidget) recebendo ActivityTrack track, Duration? totalDuration, String? title.
+logo abaixo do title:. Comentário [Sessão 58] Repassa paceLabel e avgSpeedMps (etapa 2.3)... adicionado acima do if (track.hasPolyline). Nada mais foi tocado.
+3.4 Validação no Redmi (S58c)
 
-    Scaffold(backgroundColor: Colors.black) + SafeArea + Stack:
+Build a partir de dddf099 (antes da atribuição). APK em android\app\build\outputs\apk\release\app-release.apk (copiado manualmente — S56). Instalação manual no Redmi.
 
-        Positioned.fill com ActivityReplay(track:, totalDuration:, height: MediaQuery.sizeOf(context).height, borderRadius: 0).
+Resultado: "tudo aconteceu como esperado em 2D fixo". Toggle satélite OK, tempo com fallback OK, pace/velocidade OK, layout spaceEvenly OK. A feature de satélite/tempo/pace está FECHADA e VALIDADA.
+3.5 Push dos 7 commits (S58d)
 
-        Positioned(top: 8, left: 8) com Material circular preto semitransparente + IconButton(Icons.close, onPressed: () => Navigator.of(context).pop()).
+git push → d4d7040..dddf099 main -> main. 40 objetos, 18.40 KiB. Confirmado: origin/main agora em dddf099. Os 7 commits da S57/S58 subiram juntos (dc92de0, 8de1aa8, 0bf9254, 6231e35, 66d091f, b8698ab, dddf099).
+3.6 Atribuição completa OSM/Esri (b765f2a)
 
-        Título opcional em Positioned(top: 16, left: 64, right: 16) com IgnorePointer (não captura toque) + sombra para legibilidade sobre tiles claros/escuros.
+Arquivo: mobile/lib/widgets/activity_replay.dart (503 linhas, editado, 25 inserções / 22 deleções).
 
-    SafeArea envolvendo o Stack mitiga o risco da barra de navegação/gestos do Android (apontado na Seção 8.4 da S56).
+Mudança: no _buildMap, o bloco Positioned(right: 4, bottom: 4, ...) da atribuição mínima (Text 9px, S57d) foi REMOVIDO e substituído por RichAttributionWidget (do flutter_map, sem import novo) dentro do FlutterMap.children, antes do Positioned do toggle:
+
+dart
+RichAttributionWidget(
+  alignment: AttributionAlignment.bottomRight,
+  showFlutterMapAttribution: false,
+  attributions: [
+    TextSourceAttribution(
+      _satellite ? _esriAttribution : _osmAttribution,
+    ),
+  ],
+),
 
 Decisões:
 
-    backgroundColor: Colors.black evita flash branco enquanto os tiles carregam (padrão do Strava).
+    Um único RichAttributionWidget que troca o conteúdo conforme o modo OSM/Esri (recomendação registrada na S58: menos código duplicado, menos estado).
 
-    Sem MapController (mapa fixo, decisão do MVP).
+    showFlutterMapAttribution: false esconde o crédito padrão ao pacote flutter_map (não queremos).
 
-    O mapa já tem InteractiveFlag.none no ActivityReplay, então não há gesto de mapa para brigar com o X.
+    alignment: AttributionAlignment.bottomRight mantém o canto inferior direito (mesmo lugar da atribuição mínima, não briga com toggle no topo direito nem com X no topo esquerdo).
 
-3.3 Etapa 1.3 — activity_detail_page.dart navega em vez de inline (0bf9254)
+    onTap (abrir licença do provedor) ficou de fora para não introduzir url_launcher sem confirmar o pubspec.yaml. A atribuição em texto já cumpre o ToS (crédito visível, não necessariamente clicável). Se quiser o link, confirmar se url_launcher já está no pubspec e adicionar numa etapa seguinte.
 
-Arquivo: mobile/lib/pages/activity_detail_page.dart (camada mobile, existente, editado).
+    O RichAttributionWidget se posiciona sozinho no canto inferior direito (via Align interno) — não precisa de Positioned externo.
 
-Mudanças cirúrgicas:
-
-    Import: ../widgets/activity_replay.dart saiu; ../pages/activity_replay_page.dart entrou.
-
-    Estado bool _replaying = false; removido.
-
-    Botão "▶ Reproduzir" no cabeçalho "Rota": setState(() => _replaying = !_replaying) → Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityReplayPage(track: track, totalDuration: _activity?.durationS != null ? Duration(seconds: _activity!.durationS!) : null, title: _activity?.title ?? _activity?.typeLabel))). Ícone sempre play_arrow, label sempre "Reproduzir" (não alterna mais para "Parar").
-
-    SizedBox(height: 280): condicional _replaying ? ActivityReplay : ActivityMap → sempre ActivityMap(track: track).
-
-O que NÃO mudou: _load, _loadComments, _loadTrack, _export, _onLikeChanged, _submitComment, _deleteComment, _showError, build, _buildBody, _buildCommentsSection, _CommentTile, _StatCard. O dispose da página continua só com _commentController.dispose() (o ActivityReplayPage cria e descarta o próprio AnimationController).
-3.4 Validação no Redmi (S57a)
-
-Build: a partir de 0bf9254 (antes da 2.1). APK em android\app\build\outputs\apk\release\app-release.apk (copiado manualmente — S56). Instalação manual no Redmi.
-
-Resultado: "instalei rodei, melhorou, já esta na tela todos". Tela cheia funcionando: mapa ocupando a tela, X, controles no rodapé. Testes B/C/D (barra de navegação, regressão, back) não foram reportados explicitamente — o usuário confirmou o caminho feliz.
-3.5 Etapa 2.1 — toggle satélite + tempo com fallback + pace/velocidade (6231e35)
-
-Arquivo: mobile/lib/widgets/activity_replay.dart (camada mobile, existente, editado, 391 → ~470 linhas).
-
-Mudanças:
-
-    Novos params: final String? paceLabel; e final double? avgSpeedMps; no construtor (default null — retrocompatível).
-
-    Estado bool _satellite = false; — modo OSM padrão.
-
-    Constantes: _osmUrl, _esriUrl (atenção: {z}/{y}/{x}), _osmAttribution (© OpenStreetMap contributors), _esriAttribution (Esri, Maxar, Earthstar Geographics).
-
-    _toggleSatellite() — alterna o estado.
-
-    TileLayer trocável: urlTemplate: _satellite ? _esriUrl : _osmUrl.
-
-    Botão toggle no topo direito (Positioned(top: 8, right: 8)) com Material circular preto semitransparente + IconButton(Icons.satellite_alt / Icons.map_outlined).
-
-    Atribuição no canto inferior direito (Positioned(right: 4, bottom: 4)) com IgnorePointer + fundo preto semitransparente + texto 9px.
-
-    _formatElapsed com fallback:
-
-        totalDuration != null && > Duration.zero → tempo real (comportamento anterior).
-
-        avgSpeedMps != null && > 0 → estima: snapshot.traveledM / speed segundos, prefixo ~.
-
-        Senão → —.
-
-    Rodapé com 3 métricas: _buildMetric helper (ícone + texto) para tempo · pace/velocidade · distância. Row(mainAxisAlignment: spaceEvenly) + padding lateral 16 (era 12 com spaceBetween — ajuste pedido pelo usuário: "muito na extremidade do lado direito e esquerdo").
-
-    _formatPaceOrSpeed(): se paceLabel != null → usa; senão se avgSpeedMps != null → (speed * 3.6).toStringAsFixed(1) km/h; senão —.
-
-Retrocompatibilidade: a ActivityReplayPage e o Navigator.push do detalhe ainda não passam paceLabel/avgSpeedMps. Então, neste commit:
-
-    O toggle de satélite funciona (é interno ao widget).
-
-    O tempo com fallback não dispara (precisa de avgSpeedMps), mas o tempo real continua igual.
-
-    O pace/velocidade mostra — (precisa de paceLabel ou avgSpeedMps).
-
-    Nada quebrou.
-
-Etapas 2.2 e 2.3 (S58) fecham isso.
+As constantes _osmAttribution e _esriAttribution continuam (são usadas pelo RichAttributionWidget). O resto do arquivo — initState, _computeDistances, _onStatusChanged, dispose, _togglePlay, _onSpeedChanged, _onSliderChanged, _toggleSatellite, build, _buildControls, _buildMetric, _buildSpeedChips, _formatElapsed, _formatPaceOrSpeed, _formatDistance, _buildSnapshot, _ReplaySnapshot, e o Positioned do toggle — idêntico ao arquivo da S57.
 SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
 
 Nenhuma mudança no backend desde S39. 180 testes passando. Contratos: POST /auth/register (público, 3/hour), PUT /users/me, ApiException.message, 401 sem revogação.
 
 O replay não tocou no backend. A Opção A (velocidade constante) usa só a geometria que o TrackResponse já devolve. O ActivityTrack continua sem timestamp por ponto. A Opção B (pace variável, timestamp por ponto) fica no backlog pós-release (exigiria mudar parser GPX/FIT + TrackResponse + ActivityTrack.fromJson + o replay — ~2–3 sessões, risco médio em prod).
 
-O Activity (mobile) expõe durationS, distanceM, elevationGainM, calories, avgPaceSPerKm, avgSpeedMps, bbox, e getters paceLabel, durationLabel, distanceLabel, caloriesLabel, startedAtLabel. Confirmado nesta sessão (activity.dart, 189 linhas).
-SEÇÃO 5 — TESTE MANUAL — STATUS NA S57
+O Activity (mobile) expõe durationS, distanceM, elevationGainM, calories, avgPaceSPerKm, avgSpeedMps, bbox, e getters paceLabel, durationLabel, distanceLabel, caloriesLabel, startedAtLabel. Confirmado na S57 (activity.dart, 189 linhas).
+SEÇÃO 5 — TESTE MANUAL — STATUS NA S58
 #	Fluxo	Status
 7.1–7.10	Item 7 completo (S53)	✅ Validado
 —	Fix toque no mapa (S54a)	✅ Validado no Redmi (mecanismo real: activity_card.dart, não IgnorePointer — S56c)
@@ -230,38 +210,42 @@ SEÇÃO 5 — TESTE MANUAL — STATUS NA S57
 —	Upload de GPX/FIT	⚠️ Indisponível (file_picker removido, S55d)
 —	Replay animado inline (S56a)	✅ Validado no Redmi (S56) — código removido na S57
 —	Replay em tela cheia (S57a)	✅ Validado no Redmi (S57)
-—	Toggle OSM ↔ Esri (S57d)	⚠️ Commitado, não validado no Redmi (build só na S58 com 2.2/2.3)
-—	Tempo com fallback (S57d)	⚠️ Commitado, não validado (precisa de avgSpeedMps, que só chega na 2.2/2.3)
-—	Pace/velocidade no rodapé (S57d)	⚠️ Commitado, não validado (precisa de paceLabel/avgSpeedMps, que só chegam na 2.2/2.3)
-—	Ajuste visual do rodapé (S57d)	⚠️ Commitado, não validado no Redmi
-—	Atribuição OSM completa (S53d)	❌ Pendente (S58; Esri já tem atribuição mínima)
-—	Push dos 4 commits da S57	❌ Pendente (S58, após validação)
+—	Toggle OSM ↔ Esri (S57d)	✅ Validado no Redmi (S58c)
+—	Tempo com fallback (S57d)	✅ Validado no Redmi (S58c)
+—	Pace/velocidade no rodapé (S57d)	✅ Validado no Redmi (S58c)
+—	Ajuste visual do rodapé (S57d)	✅ Validado no Redmi (S58c)
+—	Atribuição OSM/Esri completa (S58e)	⚠️ Commitado (b765f2a), NÃO validado no Redmi (S59)
+—	Push do commit b765f2a (atribuição)	❌ Pendente (S59, após validação)
+—	Flyover 3D (S58i)	❌ Pedido ativo registrado, backlog pós-release (S60+)
+—	Teste de restauração do .jks	❌ Pendente (S59)
+—	Review final do release	❌ Pendente (S59)
 SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
 
-Estado no início da S58:
+Estado no início da S59:
 powershell
 
 cd D:\Rumo
 git log --oneline -5
 git status --short --untracked-files=all
 
-Esperado: HEAD == 6231e35, origin/main == d4d7040 (4 commits à frente), working tree limpo.
+Esperado: HEAD == b765f2a (atribuição), origin/main == dddf099 (1 commit à frente: b765f2a), working tree limpo (ou docs/HANDOFF.md modificado se o handoff S58 não foi commitado ainda).
 
-Commit deste handoff (quando colar em docs/HANDOFF.md):
+Commit deste handoff (quando colar em docs/HANDOFF.md, na S59):
 powershell
 
 cd D:\Rumo
 git add docs/HANDOFF.md
-git commit -m "docs: handoff da Sessao 57 (tela cheia validada, toggle satelite/tempo/pace commitados, etapas 2.2/2.3 pendentes)"
+git commit -m "docs: handoff da Sessao 58 (atribuicao completa commitada, etapas 2.2/2.3 validadas e pushadas, 3D como pedido ativo)"
 git push
 
-Push dos 4 commits de código da S57 (após validação no Redmi na S58):
+Atenção: o git push acima empurra b765f2a (atribuição) + o commit do handoff S58. Se quiser pushar só a atribuição antes do handoff, use git push origin b765f2a:main (ou faça o push depois de validar a atribuição no Redmi, como recomendado).
+
+Push do commit b765f2a (atribuição) — após validação no Redmi na S59:
 powershell
 
 cd D:\Rumo
 git push
 
-Atenção: o git push acima empurra tudo que está à frente do origin/main — incluindo o commit do handoff. Se quiser pushar só o código antes, use git push origin 6231e35:main (ou faça o push depois de validar, como recomendado).
 SEÇÃO 7 — SCRIPTS ÚTEIS
 
 Backend (inalterado):
@@ -278,9 +262,7 @@ powershell
 
 cd D:\Rumo\mobile
 & "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\widgets\activity_replay.dart
-& "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\pages\activity_replay_page.dart
-& "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\pages\activity_detail_page.dart
-# Esperado: 1 issue por arquivo (deprecated_member_use do material.dart, conhecido — S56d)
+# Esperado: 1 issue (deprecated_member_use do material.dart, conhecido — S56d)
 
 Build APK release (com workaround S55e):
 powershell
@@ -293,42 +275,46 @@ cd D:\Rumo\mobile
 # NÃO é copiado automaticamente para build\app\outputs\flutter-apk\ (bug Flutter CLI + AGP 9)
 # Copiar manualmente (conferir Test-Path antes — regra S56):
 Test-Path "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk"
-Copy-Item "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk" "$env:USERPROFILE\Desktop\rumo-replay-sat-test.apk" -Force
+Copy-Item "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk" "$env:USERPROFILE\Desktop\rumo-atribuicao-test.apk" -Force
 # Depois: arrastar o APK da Área de Trabalho para o celular e instalar manualmente
 
 Leitura de arquivos: <250 linhas: Get-Content <arquivo> -Encoding UTF8; 250–600: 2 partes (| Select-Object -First 250 e | Select-Object -Skip 250); 600+: 3 partes. NUNCA Get-Content arquivo -Skip N (S50a).
 SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
-8.1 Fechadas na S57
+8.1 Fechadas na S58
 
-    Tela cheia do replay implementada e validada no Redmi (S57a). ✅
+    Etapa 2.2 (b8698ab) — ActivityReplayPage repassa paceLabel/avgSpeedMps. ✅
 
-    Toggle OSM ↔ Esri, tempo com fallback, pace/velocidade, ajuste visual — commitados (S57d). ⚠️ Validação no Redmi pendente (S58).
+    Etapa 2.3 (dddf099) — detalhe passa paceLabel/avgSpeedMps no Navigator.push. ✅
 
-    Decisão do satélite (Esri, gratuito, com atribuição) registrada (S57c). ✅
+    Validação no Redmi das 3 etapas (2.1 + 2.2 + 2.3) — toggle satélite, tempo com fallback, pace/velocidade, layout. ✅ "Tudo aconteceu como esperado em 2D fixo".
 
-    Handoff feito em ~75% de contexto, antes de morrer no meio do código. ✅
+    Push dos 7 commits da S57/S58 (dc92de0 → dddf099) para origin/main. ✅
 
-8.2 Abertas / pendentes (S58)
+    Atribuição completa OSM/Esri (b765f2a) — RichAttributionWidget substitui a atribuição mínima. ✅ Commitado (validação pendente na S59).
 
-Prioridade 1 — Fechar a feature de satélite/tempo/pace (etapas 2.2 e 2.3). ~0,2 sessão.
+    Handoff feito em ~78% de contexto. ✅
 
-    Etapa 2.2 — mobile/lib/pages/activity_replay_page.dart: adicionar final String? paceLabel; e final double? avgSpeedMps; no construtor da ActivityReplayPage; repassar para o ActivityReplay (paceLabel: paceLabel, avgSpeedMps: avgSpeedMps). Código completo, analyze, commit.
+8.2 Abertas / pendentes (S59)
 
-    Etapa 2.3 — mobile/lib/pages/activity_detail_page.dart: no Navigator.push, adicionar paceLabel: _activity?.paceLabel e avgSpeedMps: _activity?.avgSpeedMps. Código completo, analyze, commit.
+Prioridade 1 — Fechar a atribuição completa. ~0,1 sessão.
 
-    Build release + validação no Redmi das 3 etapas juntas (2.1 + 2.2 + 2.3): toggle satélite, tempo com fallback (testar com atividade de teste de duração 0 — deve mostrar ~Xmin se avgSpeedMps existir, ou — se não), pace/velocidade no rodapé, layout com spaceEvenly (conferir se os textos não estão mais colados nas bordas).
+    Build release + validação no Redmi do commit b765f2a. Roteiro: ⓘ no canto inferior direito (RichAttributionWidget), expande ao tocar, mostra "© OpenStreetMap contributors" (OSM) ou "Esri, Maxar, Earthstar Geographics" (Esri), sem crédito "flutter_map" (showFlutterMapAttribution: false), não briga com toggle (topo direito), X (topo esquerdo) nem rodapé de controles. Regressão rápida: toggle, tempo, pace, layout continuam iguais. Ponto de atenção: o RichAttributionWidget por padrão mostra ⓘ expansível (não texto sempre visível) — é o comportamento esperado do flutter_map, não é bug. Se o usuário achar que "some demais", ajustar para texto sempre visível (popupInitialDisplayDuration ou TextSourceAttribution direto) numa etapa seguinte.
 
-    Push dos 4 commits de código + o commit do handoff.
+    Se validar: git push (sobe b765f2a + commit do handoff S58). Se falhar: fix (código completo, S47a) → commit → rebuild → validação → push.
 
-Prioridade 2 — Atribuição OSM completa (S53d) + atribuição Esri completa. ~0,1 sessão. Antes do release. Usar RichAttributionWidget dentro do Stack do ActivityReplay (não attributionBuilder no TileLayer — S53d). A atribuição mínima já está no ActivityReplay (S57d); a completa (lista de provedores Esri) entra aqui. Decidir se o OSM e o Esri compartilham o mesmo RichAttributionWidget (recomendado) ou se cada modo tem o seu.
+Prioridade 2 — Decidir sobre o 3D (S58i). O usuário pediu explicitamente ("tem como colocar o Rumo em 3D semelhante ao Strava"). Recomendação do assistente: registrar como backlog pós-release e NÃO priorizar antes do release. Motivo: o release está a ~0,7 sessão de fechar; o 3D é feature nova, risco médio, mexe no ActivityReplay já validado; o 2D já entrega o valor. Se o usuário quiser 3D ANTES do release, ele precisa dizer explicitamente na S59 (o plano muda, custo ~1–2 sessões de adiamento). Decisão fica para a S59.
 
 Prioridade 3 — Teste de restauração do .jks. ~0,1 sessão. Extrair do .rar, rodar keytool -list -v, confirmar SHA256 81:C8:....
 
-Prioridade 4 — Reativar o file_picker quando o ecossistema Flutter/plugin migrar para AGP 9 (issue flutter/flutter#180137). Restaurar file_picker: ^13.3.3 no pubspec e o upload_page.dart original (commit c0ce0dd).
+Prioridade 4 — Review final do release. ~0,5 sessão. Build release + teste no Redmi.
 
-Prioridade 5 — Migração material.dart → material_ui.dart (S56d). Dívida do ecossistema. Só quando o Flutter estabilizar a API do material_ui. Não fazer agora.
+Prioridade 5 — Reativar o file_picker quando o ecossistema Flutter/plugin migrar para AGP 9 (issue flutter/flutter#180137). Restaurar file_picker: ^13.3.3 no pubspec e o upload_page.dart original (commit c0ce0dd).
 
-Backlog pós-release — Replay fiel com pace variável (Opção B). Exige timestamp por ponto no ActivityTrack + parser GPX/FIT + TrackResponse. ~2–3 sessões, risco médio em prod. Com a Opção B, o replay pode mostrar o pace atual variável (não só o médio).
+Prioridade 6 — Migração material.dart → material_ui.dart (S56d). Dívida do ecossistema. Só quando o Flutter estabilizar a API do material_ui. Não fazer agora.
+
+Backlog pós-release — Flyover 3D (estilo Strava Flyover). PEDIDO ATIVO DO USUÁRIO (S58i), registrado após teste no Redmi ("ainda está 2D"): "tem como colocar o Rumo em 3D semelhante ao Strava". Câmera com pitch (inclinação) e bearing (rotação) dinâmicos, sobrevoo da rota acompanhando o rumo. O flutter_map suporta tilt/bearing e animateCamera/easeTo — tecnicamente possível SEM PAGAR NADA (o 3D do Strava é pago para o Strava, não para o Rumo; o Rumo pode implementar 3D de graça). ~1–2 sessões, risco médio (mexe no ActivityReplay já validado — cuidado para não regredir o 2D). NÃO é bloqueador do release. Decidir na S59 se entra no roadmap pós-release ou se é priorizado antes do release (recomendação: pós-release).
+
+Backlog pós-release — Replay fiel com pace variável (Opção B). Exige timestamp por ponto no ActivityTrack + parser GPX/FIT + TrackResponse. ~2–3 sessões, risco médio em prod.
 
 Backlog pós-release — Replay no web. Sessão separada. O ActivityReplay é puro Dart (sem código nativo), então deve funcionar no web, mas precisa validar o flutter_map web.
 
@@ -337,167 +323,101 @@ Backlog pós-release — Marcador com seta orientada pelo heading (em vez de cí
 Backlog pós-release — Licença Esri. Antes de monetizar o Rumo, revisar a licença do Esri World Imagery (uso gratuito só para apps sem receita e <1M tiles/mês) ou trocar de provedor (MapTiler/Mapbox com chave gratuita). Registrar como bloqueador não-código para o lançamento comercial.
 8.3 (Histórico) Replay animado — visão técnica da S55/S56
 
-A Opção A (velocidade constante) foi executada nas S56 (inline) e S57 (tela cheia + satélite + tempo + pace). A Opção B (pace variável) permanece no backlog pós-release.
-8.4 Visão técnica das etapas 2.2 e 2.3 (para a S58)
+A Opção A (velocidade constante) foi executada nas S56 (inline), S57 (tela cheia + satélite + tempo + pace) e S58 (etapas 2.2/2.3 + atribuição completa). A Opção B (pace variável) permanece no backlog pós-release.
+8.4 Visão técnica do build + validação da atribuição (para a S59)
 
-Etapa 2.2 — activity_replay_page.dart:
-dart
+Build release (Seção 7). Roteiro de teste no Redmi:
 
-class ActivityReplayPage extends StatelessWidget {
-  const ActivityReplayPage({
-    super.key,
-    required this.track,
-    this.totalDuration,
-    this.title,
-    this.paceLabel,        // NOVO
-    this.avgSpeedMps,      // NOVO
-  });
+1. Modo OSM (padrão): abrir o replay em tela cheia → no canto inferior direito deve aparecer o ⓘ do RichAttributionWidget. Ao tocar, expande e mostra "© OpenStreetMap contributors".
 
-  final ActivityTrack track;
-  final Duration? totalDuration;
-  final String? title;
-  final String? paceLabel;   // NOVO
-  final double? avgSpeedMps; // NOVO
+2. Modo Esri (toggle): tocar no botão do topo direito (satélite) → o ⓘ deve mostrar "Esri, Maxar, Earthstar Geographics" ao expandir.
 
-  // ... no build:
-  // ActivityReplay(
-  //   track: track,
-  //   totalDuration: totalDuration,
-  //   height: screenHeight,
-  //   borderRadius: 0,
-  //   paceLabel: paceLabel,        // NOVO
-  //   avgSpeedMps: avgSpeedMps,    // NOVO
-  // )
-}
+3. Sem crédito "flutter_map": o ⓘ expandido NÃO deve mostrar a linha padrão do pacote flutter_map.
 
-Etapa 2.3 — activity_detail_page.dart (no Navigator.push):
-dart
+4. Posição: o ⓘ não deve brigar com o toggle (topo direito), com o X (topo esquerdo) nem com o rodapé de controles. Deve ficar no canto inferior direito, acima do rodapé de controles.
 
-Navigator.of(context).push(
-  MaterialPageRoute(
-    builder: (_) => ActivityReplayPage(
-      track: track,
-      totalDuration: _activity?.durationS != null
-          ? Duration(seconds: _activity!.durationS!)
-          : null,
-      title: _activity?.title ?? _activity?.typeLabel,
-      paceLabel: _activity?.paceLabel,           // NOVO
-      avgSpeedMps: _activity?.avgSpeedMps,       // NOVO
-    ),
-  ),
-);
+5. Regressão rápida: toggle satélite, tempo, pace/velocidade, layout do rodapé continuam iguais.
 
-Ordem: 2.2 → analyze → commit; 2.3 → analyze → commit; build → validação no Redmi; push.
+Ponto de atenção — comportamento esperado do RichAttributionWidget:
 
-Teste específico do fallback de tempo (atividade de teste com duração 0):
+    Por padrão, o RichAttributionWidget mostra o ⓘ que expande ao tocar (não é texto sempre visível). Isso é o comportamento padrão do flutter_map e o que a maioria dos apps faz. NÃO é bug se o usuário não ver o texto de atribuição sem tocar no ⓘ.
 
-    Se a atividade tem avgSpeedMps preenchido → deve mostrar ~Xmin XXs (estimado), não 0min 00s.
+    Se o usuário achar que o ⓘ "some demais" (usuário não percebe que há atribuição), ajustar para texto sempre visível numa etapa seguinte (popupInitialDisplayDuration ou TextSourceAttribution direto).
 
-    Se não tem avgSpeedMps → deve mostrar —.
+SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S58)
 
-    Se tem durationS > 0 → mostra o tempo real (comportamento anterior, já validado).
+    S21–S57: acordos mantidos. S57 — tela cheia executada e validada (S57a). S57b — pedido de satélite/tempo/pace/ajuste visual, executado na 2.1 (S57d), fechado nas 2.2/2.3 (S58a/S58b) e validado no Redmi (S58c). ✅
 
-Teste específico do pace/velocidade:
+    S58 — pedido executado: etapas 2.2 e 2.3 + validação no Redmi + push. ✅
 
-    Se a atividade tem avgPaceSPerKm → mostra X:XX /km.
+    S58 — pedido novo (S58i): o usuário indagou sobre o Flyover 3D do Strava e, após testar no Redmi ("ainda está 2D"), pediu explicitamente: "tem como colocar o Rumo em 3D semelhante ao Strava". Resposta registrada: SIM, tecnicamente possível no flutter_map (pitch/bearing/animateCamera), SEM PAGAR NADA — o 3D do Strava é pago para o Strava, não para o Rumo. É feature nova (~1–2 sessões, risco médio), não ajuste. Registrado como PEDIDO ATIVO no backlog pós-release (Seção 8.2). NÃO é bloqueador do release. Decidir na S59 se prioriza antes ou depois do release (recomendação: depois).
 
-    Senão, se tem avgSpeedMps → mostra X.X km/h.
+    S58 — pedido de status do limite + handoff: ao perceber o contexto em ~78%, o assistente parou o build+validação da atribuição e escreveu este handoff (acordo 3). O usuário disse "ainda não fiz o push" — o push do commit b765f2a (atribuição) fica para a S59, após validação no Redmi.
 
-    Senão → —.
+    S58 — reforço de acordo: "sempre faremos o que você recomendar". Acordo permanente mantido.
 
-Teste específico do layout:
-
-    Os 3 textos (tempo, pace/vel, distância) devem estar distribuídos com spaceEvenly, não colados nas bordas. Padding lateral 16.
-
-SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S57)
-
-    S21–S56: acordos mantidos. S54/S55 — 5 pontos reforçados. S56 — tela cheia confirmada como prioridade 1 da S57. S56e — pedido de tela cheia executado na S57a. ✅
-
-    S57 — pedido executado: tela cheia do replay (S57a). O usuário confirmou "melhorou, já está na tela todos". ✅
-
-    S57 — pedido novo (S57b), em aberto para a S58: "vamos colocar em visualização satélite e computar o tempo, pois só está marcando o km, acho que você entendeu, vamos deixar o mais completo possível com pace, entre outras, você tem mais conhecimento, pode completar minhas ideias."
-
-        Interpretação registrada: satélite + tempo decorrido + pace + completar com velocidade média. Ajuste visual do rodapé ("muito na extremidade do lado direito e esquerdo").
-
-        Decisão (S57c): Esri World Imagery, gratuito, com atribuição, pendência de licença antes de monetizar.
-
-        Executado na 2.1 (S57d): toggle + fallback de tempo + pace/vel + layout no widget.
-
-        Pendente (S57e): 2.2 + 2.3 + build + validação.
-
-    S57 — pedido de aviso de limite: o usuário pediu que o assistente avise se o chat for acabar no meio do código, não só pelo limite do chat, mas pelo limite do site. Resposta registrada: o limite do chat é mensurável (handoff em 70–80%); o limite do site/IA não é mensurável; a mitigação é commit a cada etapa validada.
-
-    S57 — decisão de fechamento: ao perceber o contexto em ~75% e o usuário sinalizar "veja se já não é hora de fazer o handoff para não ficarmos na mão", o assistente parou a 2.2/2.3 e escreveu este handoff.
-
-    S57 — reforço de acordo: "sempre faremos o que você recomendar". O assistente registra isso como acordo permanente (S57, Seção 0).
-
-SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 57)
+SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 58)
 Área	%	Observação
 Backend	~95%	inalterado (180 testes, ruff; prod OK)
 Web	~99%	inalterado (prod OK)
-Mobile	~99,5%	inalterado em relação à S56. A tela cheia é feature nova validada; o toggle satélite/tempo/pace está commitado mas ainda não validado no Redmi (S58). O upload de GPX/FIT continua indisponível (file_picker removido).
-Bloqueadores não-código	~20%	piorou em relação à S56 (~25%): a licença Esri adiciona um bloqueador novo para monetização futura (S57c/S57f). As contas Google Play/Apple e o keystore continuam OK.
-MVP consolidado	~95%	inalterado em relação à S56. A tela cheia soma valor; falta atribuição OSM completa (S53d) + validação do satélite/tempo/pace (S58) + review final.
+Mobile	~99,7%	subiu em relação à S57 (~99,5%): satélite/tempo/pace validados no Redmi (S58c) e atribuição completa commitada (S58e). Upload de GPX/FIT continua indisponível (file_picker removido). Falta validação da atribuição no Redmi (S59).
+Bloqueadores não-código	~20%	inalterado em relação à S57: licença Esri (bloqueador para monetização futura), contas Google Play/Apple e keystore OK.
+MVP consolidado	~96%	subiu em relação à S57 (~95%): satélite/tempo/pace validados + atribuição completa commitada. Falta validação da atribuição no Redmi (S59) + teste .jks + review final.
 
 Estimativa até "pronto para submeter":
 
-    Etapas 2.2 + 2.3 + build + validação no Redmi: ~0,2 sessão.
-
-    Atribuição OSM completa (S53d): ~0,1 sessão.
+    Build + validação da atribuição no Redmi + push: ~0,1 sessão.
 
     Teste de restauração do .jks: ~0,1 sessão.
 
     Review final (build release + teste no Redmi): ~0,5 sessão.
 
-    Total: ~0,9 sessão (um pouco mais que a S56 por causa da validação pendente do satélite/tempo/pace).
+    Total: ~0,7 sessão.
 
 Bloqueadores não-código para o lançamento comercial (além dos já conhecidos):
 
     Licença Esri World Imagery (S57c/S57f) — revisar antes de monetizar ou trocar de provedor.
+SEÇÃO 11 — BACKLOG DA SESSÃO 59 (planejamento)
 
-SEÇÃO 11 — BACKLOG DA SESSÃO 58 (planejamento)
-
-Base: repo em 6231e35. Working tree limpo. origin/main em d4d7040 (4 commits da S57 não pushados).
+Base: repo em b765f2a. Working tree limpo (ou com docs/HANDOFF.md modificado se o handoff S58 não foi commitado). origin/main em dddf099 (1 commit atrás: b765f2a atribuição não pushado).
 
 Ordem sugerida:
 
-    Verificar git status (S48e): git log --oneline -5 + git status --short --untracked-files=all. Esperado: HEAD == 6231e35, origin/main == d4d7040, working tree limpo.
+    Verificar git status (S48e): git log --oneline -5 + git status --short --untracked-files=all. Esperado: HEAD == b765f2a, origin/main == dddf099, working tree limpo (ou docs/HANDOFF.md modificado — se sim, commitar o handoff S58 primeiro: git add docs/HANDOFF.md + git commit -m "docs: handoff da Sessao 58 (...)").
 
-    Confirmar com o usuário: pushar os 4 commits da S57 antes ou depois de validar no Redmi? Recomendação: depois (para não empurrar algo que pode precisar de fix). Se o usuário disser "antes", seguir explicitamente.
+    Build release + validação no Redmi da atribuição completa (b765f2a). Roteiro da Seção 8.4. Testar: ⓘ no canto inferior direito, expande ao tocar, mostra OSM ou Esri conforme o modo, sem crédito "flutter_map", não briga com toggle/X/rodapé. Regressão rápida.
 
-    Etapa 2.2 — activity_replay_page.dart: adicionar paceLabel e avgSpeedMps no construtor e repassar ao ActivityReplay. Código completo, analyze, commit.
+    Se validar: git push (sobe b765f2a + commit do handoff S58). Atualizar prontidão. Se falhar: fix (código completo, S47a) → commit → rebuild → validação → push.
 
-    Etapa 2.3 — activity_detail_page.dart: passar paceLabel: _activity?.paceLabel e avgSpeedMps: _activity?.avgSpeedMps no Navigator.push. Código completo, analyze, commit.
+    Decidir com o usuário sobre o 3D (S58i): priorizar antes ou depois do release? Recomendação: depois. Se o usuário quiser antes, planejar sessão dedicada (~1–2 sessões, risco médio).
 
-    Build release + validação no Redmi (roteiro da S57, Seção 7). Testar: toggle satélite, tempo com fallback (atividade de teste com duração 0), pace/velocidade, layout spaceEvenly.
-
-    Se validar: push dos commits (código + handoff). Atualizar prontidão.
-
-    Depois: atribuição OSM completa (S53d) + atribuição Esri completa, teste .jks, review final.
+    Depois: teste de restauração do .jks, review final.
 
 Não esquecer:
 
     Licença Esri (S57c/S57f) — bloqueador não-código para monetização.
 
+    Flyover 3D — PEDIDO ATIVO do usuário (S58i). Backlog pós-release, NÃO bloqueador. Decidir na S59 se prioriza.
+
     file_picker — reativar quando o ecossistema migrar para AGP 9 (flutter/flutter#180137).
 
     material.dart → material_ui.dart — dívida do ecossistema (S56d).
 
-SEÇÃO 12 — RESUMO EXECUTIVO PARA A S58
+SEÇÃO 12 — RESUMO EXECUTIVO PARA A S59
 
-Primeiro: git status (S48e). Esperado: limpo em 6231e35, origin/main em d4d7040.
+Primeiro: git status (S48e). Esperado: limpo em b765f2a, origin/main em dddf099 (1 commit à frente). Se docs/HANDOFF.md estiver modificado, commitar o handoff S58 primeiro.
 
-Segundo: confirmar com o usuário se pusha antes ou depois de validar (recomendação: depois).
+Segundo: build release + validação no Redmi da atribuição completa (b765f2a). Roteiro da Seção 8.4: ⓘ no canto inferior direito, expande ao tocar, mostra OSM/Esri conforme o modo, sem crédito "flutter_map", não briga com toggle/X/rodapé. Se validar → push (sobe b765f2a + handoff S58).
 
-Terceiro: etapas 2.2 e 2.3 (2 arquivos, ~2 linhas cada, código completo, analyze + commit a cada uma). Depois build + validação no Redmi (toggle satélite, tempo com fallback, pace/velocidade, layout). Depois push.
+Terceiro: decidir com o usuário sobre o 3D (S58i — pedido ativo). Recomendação: pós-release. Se o usuário quiser antes, planejar sessão dedicada.
+
+Quarto: teste do .jks, review final.
 
 Não esquecer:
 
     Licença Esri (S57c/S57f).
 
-    Atribuição OSM completa (S53d).
-
-    Teste .jks.
+    Flyover 3D — PEDIDO ATIVO do usuário (S58i), NÃO bloqueador. Decidir na S59.
 
     file_picker (AGP 9).
 
@@ -533,15 +453,19 @@ O que NÃO fazer:
 
     Trocar a URL do Esri de {z}/{y}/{x} para {z}/{x}/{y} (S57c — a ordem do Esri é diferente e é intencional).
 
-    Pushar os commits da S57 antes de validar no Redmi (recomendação: depois).
+    Pushar o commit b765f2a (atribuição) antes de validar no Redmi (recomendação: depois).
+
+    Introduzir url_launcher sem confirmar o pubspec.yaml (S58e — onTap da atribuição ficou de fora por isso).
+
+    Priorizar o 3D (S58i) antes de fechar o release sem o usuário pedir explicitamente (recomendação: pós-release).
 
 Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
 Percentual de prontidão (acordo 4 — entrega após o handoff)
 Área	% atual	Estimativa até "pronto para submeter"
 Backend	~95%	inalterado (180 testes, ruff, prod OK)
 Web	~99%	inalterado (prod OK)
-Mobile	~99,5%	inalterado em relação à S56. Tela cheia validada; toggle satélite/tempo/pace commitado mas não validado no Redmi (S58). Upload GPX/FIT indisponível.
-Bloqueadores não-código	~20%	piorou em relação à S56 (~25%): licença Esri adiciona bloqueador novo para monetização (S57c/S57f). Contas Google Play/Apple e keystore OK.
-MVP consolidado	~95%	inalterado. Falta validação do satélite/tempo/pace (S58) + atribuição OSM (S53d) + review final.
+Mobile	~99,7%	subiu em relação à S57 (~99,5%): satélite/tempo/pace validados no Redmi (S58c); atribuição completa commitada (S58e). Upload GPX/FIT indisponível. Falta validação da atribuição no Redmi (S59).
+Bloqueadores não-código	~20%	inalterado: licença Esri (monetização), contas Google Play/Apple e keystore OK.
+MVP consolidado	~96%	subiu em relação à S57 (~95%): satélite/tempo/pace validados + atribuição completa commitada. Falta validação da atribuição no Redmi (S59) + teste .jks + review final.
 
-Estimativa até "pronto para submeter": ~0,9 sessão (2.2 + 2.3 + build + validação ~0,2; OSM ~0,1; .jks ~0,1; review final ~0,5). Bloqueador novo para monetização: licença Esri (S57c/S57f).
+Estimativa até "pronto para submeter": ~0,7 sessão (build+validação da atribuição ~0,1; .jks ~0,1; review final ~0,5). Bloqueador não-código para monetização: licença Esri (S57c/S57f).
