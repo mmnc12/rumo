@@ -18,6 +18,10 @@ import '../models/activity_track.dart';
 /// - [Sessão 57] Toggle OSM ↔ Esri World Imagery (satélite).
 ///   Esri é gratuito para apps sem receita e <1M tiles/mês; revisar
 ///   licença antes de monetizar o Rumo.
+/// - [Sessão 58] Atribuição completa via `RichAttributionWidget` (um só
+///   widget que troca o conteúdo conforme o modo OSM/Esri). Substitui a
+///   atribuição mínima da S57 (Text 9px). `showFlutterMapAttribution:
+///   false` esconde o crédito padrão ao pacote (não queremos).
 class ActivityReplay extends StatefulWidget {
   const ActivityReplay({
     super.key,
@@ -254,29 +258,28 @@ class _ActivityReplayState extends State<ActivityReplay>
               ),
             ],
           ),
-        // [Sessão 57] Atribuição mínima (obrigatória por ToS).
-        // Canto inferior DIREITO para não brigar com o botão de satélite
-        // (topo direito) nem com o X (topo esquerdo).
-        Positioned(
-          right: 4,
-          bottom: 4,
-          child: IgnorePointer(
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                _satellite ? _esriAttribution : _osmAttribution,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                ),
-              ),
+        // [Sessão 58] Atribuição completa (obrigatória por ToS).
+        // Um único `RichAttributionWidget` que troca o conteúdo conforme o
+        // modo OSM/Esri (recomendação registrada na S58: menos código
+        // duplicado, menos estado). Ele se posiciona sozinho no canto
+        // inferior direito (via Align interno) — não precisa de Positioned
+        // externo. `showFlutterMapAttribution: false` esconde o crédito
+        // padrão ao pacote flutter_map (não queremos).
+        //
+        // `onTap` (abrir a licença do provedor) fica de fora nesta etapa
+        // para não introduzir dependência nova (`url_launcher`) sem
+        // confirmar o pubspec.yaml. A atribuição em texto já cumpre o ToS
+        // (crédito visível, não necessariamente clicável). Se quiser o
+        // link, confirmar se `url_launcher` já está no pubspec e adicionar
+        // numa etapa seguinte.
+        RichAttributionWidget(
+          alignment: AttributionAlignment.bottomRight,
+          showFlutterMapAttribution: false,
+          attributions: [
+            TextSourceAttribution(
+              _satellite ? _esriAttribution : _osmAttribution,
             ),
-          ),
+          ],
         ),
         // [Sessão 57] Botão de toggle OSM ↔ Satélite (topo direito).
         Positioned(
