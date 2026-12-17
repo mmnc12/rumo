@@ -248,7 +248,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                PopupMenuItem(
+                                PopupMenuItem(
                   value: _ExportFormat.gpx,
                   child: ListTile(
                     leading: Icon(Icons.route),
@@ -435,6 +435,9 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
           const Spacer(),
           // [Sessão 57] Replay em tela cheia (estilo Strava Flyby).
           // Toca "▶ Reproduzir" → abre ActivityReplayPage em tela cheia.
+          // [Sessão 58] Repassa paceLabel e avgSpeedMps (etapa 2.3) para
+          // o rodapé do replay mostrar pace/velocidade e o fallback de
+          // tempo (por avgSpeedMps) funcionar quando durationS é null/0.
           if (track.hasPolyline)
             TextButton.icon(
               onPressed: () {
@@ -446,6 +449,8 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
                           ? Duration(seconds: _activity!.durationS!)
                           : null,
                       title: _activity?.title ?? _activity?.typeLabel,
+                      paceLabel: _activity?.paceLabel,
+                      avgSpeedMps: _activity?.avgSpeedMps,
                     ),
                   ),
                 );
@@ -498,7 +503,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             onPressed: _loadComments,
             child: const Text('Tentar novamente'),
           ),
-        ],
+                  ],
       );
     }
 
