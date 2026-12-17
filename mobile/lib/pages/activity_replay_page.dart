@@ -9,6 +9,12 @@ import '../widgets/activity_replay.dart';
 /// fique na tela e que quando aperta no play o mapa fique maior na tela,
 /// semelhante ao Strava".
 ///
+/// [Sessão 58] Repassa `paceLabel` e `avgSpeedMps` da `Activity` para o
+/// `ActivityReplay` (etapa 2.2). Sem isso, o rodapé do replay mostrava
+/// "—" no pace/velocidade e o fallback de tempo (por `avgSpeedMps`) não
+/// disparava — os dois params já existiam no `ActivityReplay` desde a
+/// S57 (commit 6231e35), mas a página de detalhe ainda não os passava.
+///
 /// Arquitetura:
 /// - Reaproveita o `ActivityReplay` (já validado no Redmi na S56) com
 ///   `height` = altura da tela e `borderRadius = 0` (mapa colado nas bordas).
@@ -24,6 +30,8 @@ class ActivityReplayPage extends StatelessWidget {
     required this.track,
     this.totalDuration,
     this.title,
+    this.paceLabel,
+    this.avgSpeedMps,
   });
 
   final ActivityTrack track;
@@ -31,6 +39,16 @@ class ActivityReplayPage extends StatelessWidget {
 
   /// Título opcional no topo (ex.: nome da atividade). Se null, só o X.
   final String? title;
+
+  /// Pace formatado (ex.: "5:30 /km"), vindo de `Activity.paceLabel`.
+  /// Repassado ao `ActivityReplay` para o rodapé de pace/velocidade.
+  final String? paceLabel;
+
+  /// Velocidade média em m/s, vinda de `Activity.avgSpeedMps`.
+  /// Usada pelo `ActivityReplay` para (a) o fallback de tempo quando
+  /// `totalDuration` é null/zero e (b) o fallback de pace/velocidade
+  /// quando `paceLabel` é null (mostra "X.X km/h").
+  final double? avgSpeedMps;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +64,8 @@ class ActivityReplayPage extends StatelessWidget {
                 totalDuration: totalDuration,
                 height: screenHeight,
                 borderRadius: 0,
+                paceLabel: paceLabel,
+                avgSpeedMps: avgSpeedMps,
               ),
             ),
             Positioned(
