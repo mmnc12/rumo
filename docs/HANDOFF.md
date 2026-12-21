@@ -1,184 +1,255 @@
-# Handoff da Sessão 60 (para a Sessão 61)
+Handoff da Sessão 62 (para a Sessão 63)
+SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
 
-## SEÇÃO 0 — LEIA PRIMEIRO (contexto operacional)
+Regra de ouro (S21–S62, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
 
-Regra de ouro (S21–S60, inalterada): Você não tem acesso ao disco do usuário. Toda informação chega por Get-Content -Encoding UTF8 ou saída de comando. Nunca inventar caminho. Nunca reescrever arquivo não recebido. Se precisar, pedir e esperar.
+Acordos mantidos (S21–S62):
 
-Acordos mantidos (S21–S60):
-1. Seguir as recomendações do assistente como plano padrão. Se recomendar A em vez de B, o plano é A. Para B, o usuário diz explicitamente. Reforçado na S60: "sempre vamos fazer o que você recomendar".
-2. Código sempre completo, mesmo em alteração parcial. Nada de diff parcial, nada de "… (resto igual)". Regra S47a mantida: não reconstruir arquivo a partir de pedaço.
-3. Handoff completo ao chegar em 70–80% do contexto. Não esperar 90%.
-4. Percentual de prontidão ao final do chat, depois do handoff (acordo 4).
-5. Aviso de limite do chat (mensurável) + declaração de que o limite do site/IA NÃO é mensurável. Registrado na S59 e reforçado na S60: o limite do chat é mensurável (dispara handoff em 70–80%); o limite do site/IA não é mensurável pelo assistente; a mitigação é commit a cada etapa validada, para que nada se perca se o site cortar.
+    Seguir as recomendações do assistente como plano padrão. Se recomendar A em vez de B, o plano é A. Para B, o usuário diz explicitamente. Reforçado na S60: "sempre vamos fazer o que você recomendar".
 
-Regras críticas mantidas (S47–S59): S47a–g, S48a–e, S49a–d, S50a–e (Get-Content -Skip no Select-Object, nunca no Get-Content), S51a–f, S52a–g, S53a–f, S54a–g, S55a–g, S56a–e, S57a–f, S58a–i, S59a–h.
+    Código sempre completo, mesmo em alteração parcial. Nada de diff parcial, nada de "… (resto igual)". Regra S47a mantida: não reconstruir arquivo a partir de pedaço.
 
-Adições S60 (NOVAS):
-- S60a — POC 3D de capacidade (_poc_3d_test.dart): testou MapController.moveAndRotate no flutter_map 8.3.2 no Redmi. Resultado: rotaciona (bearing OK), NÃO inclina (pitch não existe). Confirmado na doc: flutter_map não tem pitch; pitch é do maplibre. O "inclinou um pouco" (primeiro teste, OSM) era ilusão de perspectiva; com satélite (Esri) ficou claro que não há pitch. 3D real não é viável só com flutter_map.
-- S60b — Decisão do usuário: aceitar o bearing (mapa girando acompanhando a rota) como o que dá para entregar sem trocar o pacote de mapas. Registrado que para o mercado o ideal seria 3D real (Haylou/Strava têm), mas isso exige migrar para flutter_map_maplibre — backlog pós-release, mudança de escopo maior.
-- S60c — activity_replay.dart com "Seguir direção" (bearing dinâmico): código completo entregue na S60 (import dart:math, MapController, _followBearing, botão explore/explore_off no topo esquerdo, cálculo de bearing por segmento no AnimatedBuilder). NÃO validado no Redmi ainda — pendência nº 1 da S61.
-- S60d — Remoção do POC temporário: _poc_3d_test.dart apagado, main.dart e feed_page.dart restaurados sem o POC (código completo entregue na S60). Confirmar na S61 se a remoção foi aplicada (git status).
-- S60e — Backup do .jks CONFIRMADO: o usuário confirmou que tem cópia do rumo-release.jks na nuvem. Item S59f FECHADO.
-- S60f — Ponto fixo São Paulo confirmado para o POC 3D (já consumido — POC removido).
+    Handoff completo ao chegar em 70–80% do contexto. Não esperar 90%.
 
-## SEÇÃO 1 — TL;DR para quem chega agora
+    Percentual de prontidão ao final do chat, depois do handoff (acordo 4).
 
-Estado do repo no fim da S60: HEAD == a3559c4 (handoff S59), origin/main == a3559c4 (sincronizado). Working tree pode ter modificações não commitadas (remoção do POC + activity_replay.dart novo) — verificar com git status na S61.
+    Aviso de limite do chat (mensurável) + declaração de que o limite do site/IA NÃO é mensurável. Registrado na S59, reforçado na S60. O limite do chat é mensurável (dispara handoff em 70–80%); o limite do site/IA não é mensurável pelo assistente; a mitigação é commit a cada etapa validada, para que nada se perca se o site cortar.
 
-O que a S60 fez:
-1. Commitou o handoff da S59 (a3559c4) + push.
-2. Testou 3D no flutter_map 8.3.2 (POC) → só bearing, sem pitch.
-3. Decidiu: aceitar bearing (2.5D) como entrega; 3D real = backlog pós-release (maplibre).
-4. Escreveu activity_replay.dart com "Seguir direção" (bearing dinâmico) — não validado.
-5. Removeu o POC temporário (_poc_3d_test.dart, rota /poc3d, botão no FeedPage).
-6. Confirmou backup do .jks (nuvem) — item S59f fechado.
+    [S61] Quando o comando for PowerShell, colocar no bloco powershell, não em text. Usuário pediu explicitamente na S61.
 
-O que a S60 NÃO fez (fica para a S61):
-- Validar o activity_replay.dart com bearing no Redmi (pendência nº 1).
-- Commitar o activity_replay.dart + remoção do POC (depois de validar).
-- Atualizar o handoff no repo (este arquivo) — commit + push na S61.
-- 3D real (pitch) — backlog pós-release (migrar para flutter_map_maplibre).
-- Warnings de build (S59h) — dívida técnica de médio/longo prazo.
-- Licença Esri — bloqueador não-código para monetização.
+    [S62] Aviso preventivo antes de bloco grande de código (S62a): todo bloco que pode ser cortado pelo limite do chat deve ser anunciado antes ("vai ser grande; se o contexto apertar, faça o handoff antes"). Isso evita o "chat acabou no meio do código" (pedido explícito do usuário na S62). Reforçada a separação: limite do chat (mensurável, aviso) vs limite do site/IA (não mensurável, mitigado por commit a cada etapa validada).
 
-Ação imediata da S61:
-    cd D:\Rumo
-    git log --oneline -5
-    git status --short --untracked-files=all
-Esperado: HEAD == a3559c4, origin/main == a3559c4. Working tree pode mostrar M lib/widgets/activity_replay.dart, M lib/main.dart, M lib/pages/feed_page.dart, D lib/widgets/_poc_3d_test.dart (se a remoção do POC e o novo activity_replay.dart ainda não foram commitados). Se sim, o primeiro passo da S61 é validar o bearing no Redmi e commitar.
+Regras críticas mantidas (S47–S61): S47a–g, S48a–e, S49a–d, S50a–e (Get-Content -Skip no Select-Object, nunca no Get-Content), S51a–f, S52a–g, S53a–f, S54a–g, S55a–g, S56a–e, S57a–f, S58a–i, S59a–h, S60a–f, S61a–e.
 
-## SEÇÃO 2 — PRODUÇÃO E AMBIENTE
+Adições S62 (NOVAS):
 
-- Backend: https://rumo-api-5s0b.onrender.com
-- Frontend Web: https://rumo-wheat.vercel.app
-- Repo local: D:\Rumo
-- Flutter: 3.50.1 / Dart 3.14.0 (C:\Users\nasci\flutter). Usar & "C:\Users\nasci\flutter\bin\flutter.bat" (nunca dart.exe).
-- SO: Windows 11 (26H2), PowerShell 5.1
-- Python: 3.13.7 (venv em D:\Rumo\backend\venv)
-- Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
-- Java: 17.0.5 LTS
-- Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (S54e). Instalação manual do APK.
-- Keystore: D:\Rumo\keys\rumo-release.jks (apontado por D:\Rumo\mobile\android\key.properties, alias rumo, SHA256 81:C8:...). Senha trocada na S59 (S59d). Backup na nuvem confirmado na S60 (S60e).
-- flutter_map: ^8.3.2 (pubspec.yaml). Não tem pitch — só bearing (S60a).
-- latlong2: ^0.10.1.
+    S62a — Aviso preventivo antes de bloco grande de código + separação explícita entre limite do chat (mensurável) e limite do site/IA (não mensurável). Pedido do usuário: "ontem o chat acabou no meio do código; gostaria que você avisasse se caso isso for ocorrer, não estou falando apenas do limite do chat, mas sim o limite do site (IA)". Resposta registrada: o limite do chat é mensurável e eu aviso; o limite do site/IA não é mensurável e eu não consigo avisar — mitigação é commit a cada etapa validada. Compromisso: anunciar antes de bloco grande.
 
-Git ao fim da S60 (esperado):
-    a3559c4 (HEAD -> main, origin/main) docs: handoff da Sessao 59 (...)
-    396a04b docs: handoff da Sessao 58 (...)
-    b765f2a feat(mobile): atribuicao completa OSM/Esri via RichAttributionWidget (Sessao 58)
-    dddf099 feat(mobile): detalhe passa paceLabel e avgSpeedMps ao ActivityReplayPage (Sessao 58)
-    b8698ab feat(mobile): ActivityReplayPage repassa paceLabel e avgSpeedMps ao ActivityReplay (Sessao 58)
+    S62b — http: ^1.6.0 já está no pubspec.yaml (linha 15). S61e resolvido. Não precisa adicionar nem rodar pub get por causa disso.
 
-Atenção: o commit do handoff S60 (este arquivo) e o commit do activity_replay.dart + remoção do POC ainda não foram feitos — serão commitados na S61, depois de validar o bearing no Redmi.
+    S62c — Solução definitiva do satélite Esri implementada e VALIDADA no Redmi: _EsriFallbackTileProvider + _EsriFallbackImageProvider + _cropAndScale com recorte real (ui.Image + Canvas + drawImageRect), detecção de placeholder por 2521 bytes, fallback ancestral até 8 níveis, cache LRU de 64 entradas, transparente 1×1 quando nenhum ancestral tem dados. O cinza "Map data not yet available" sumiu no replay (tela cheia). Atenção: o mapa do detalhe da atividade (activity_detail_page.dart) ainda usa o TileLayer padrão (NetworkTileProvider) — o cinza continua lá no detalhe. O TileProvider personalizado só foi plugado no ActivityReplay. Se o usuário quiser o cinza sumindo também no detalhe, é uma pendência para a S63 (pluggar o provider no TileLayer do detalhe ou extrair o provider para um arquivo compartilhado).
 
-## SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 60 (detalhado)
+    S62d — Diagnóstico do bearing (rotação 2D): o botão explore estava escondido atrás do X da ActivityReplayPage (mesma posição top: 8, left: 8); movido para top: 56, left: 8 e ficou visível. O _toggleFollowBearing só chamava moveAndRotate ao desligar, não ao ligar — corrigido. O moveAndRotate(point, 15, bearing) forçava zoom 15 e o roteiro diminuía; tentativa A1b (centro no centro do percurso, zoom atual, só rotaciona) + suavização (interpolação angular 0.12, delta normalizado, alvo a cada 5 m/200 ms, média móvel de 3 pontos) foi implementada e testada. Resultado: a experiência de rotação em 2D ficou ruim mesmo com suavização. Decisão do usuário: abandonar o bearing/rotação em 2D. "Só ficaria legal em 3D; em 2D não tem motivo para rotacionar." O bearing 2D foi removido completamente do activity_replay.dart (código, botão explore, _mapController, _syncCamera, _currentBearing, _shortestAngleDelta, _smoothBearing, _boundsCenter, _lastBearingPoint, _lastBearingUpdate, _computeBoundsCenter, constantes de suavização). O flyover 3D (pitch + heading) continua no backlog pós-release (flutter_map_maplibre), como já estava.
 
-3.1 Verificação de estado (S48e) e commit do handoff S59: git log/git status → HEAD 396a04b, origin/main 396a04b, M docs/HANDOFF.md. Commit a3559c4 + push 396a04b..a3559c4 main -> main.
+    S62e — activity_replay.dart final da S62 (limpo): replay 2D validado na S59 + TileProvider Esri (S62c). Sem bearing, sem botão explore, sem MapController. import 'dart:math' as math; removido (só era usado pelo bearing). Validado no Redmi pelo usuário: "funcionando como esperado". O arquivo está no disco, modificado, ainda não commitado.
 
-3.2 POC de capacidade 3D (S60a): criado lib/widgets/_poc_3d_test.dart (FlutterMap com MapController, ponto fixo São Paulo -23.5505, -46.6333, zoom 15, InteractiveFlag.none, FAB que alterna 2D/3D com moveAndRotate(center, zoom, 45)). Rota /poc3d no main.dart + botão threed_rotation no AppBar do FeedPage. Build APK release → rumo-poc3d-test.apk → instalado no Redmi. Resultado: primeiro com OSM — "rotacionou e inclinou um pouco" (ilusão de perspectiva). Depois com satélite (Esri) — confirmado: rotaciona, mas NÃO inclina. Tentativa de pitch via botões "+"/"-" → não surtiu efeito (o MapController do flutter_map não tem pitch). Confirmado na doc: "flutter_map's camera has no pitch, so neither mode tilts the map"; pitch é do maplibre.
+    S62f — Estado do repo no fim da S62: HEAD == 8dd852e (handoff S60, só docs), origin/main == 8dd852e. Working tree com M docs/HANDOFF.md (handoff S61 copiado, não commitado) e M mobile/lib/widgets/activity_replay.dart (S62e, não commitado). Nada commitado na S62 — o commit do handoff S61 + activity_replay.dart final + este handoff S62 fica para a S63.
 
-3.3 Decisão do usuário (S60b): "Vamos ter que nos contentar com dessa forma em 2D" — aceitar o bearing (mapa girando acompanhando a rota) como entrega. Registrado: para o mercado o ideal seria 3D real (Haylou/Strava têm), mas isso exige migrar para flutter_map_maplibre — backlog pós-release, mudança de escopo maior.
+SEÇÃO 1 — TL;DR para quem chega agora
 
-3.4 activity_replay.dart com "Seguir direção" (S60c): código completo entregue: import 'dart:math' as math; MapController _mapController; dispose; bool _followBearing = false; botão Icons.explore/Icons.explore_off no topo esquerdo; cálculo de bearing por segmento (_currentBearing) no AnimatedBuilder (chama _mapController.moveAndRotate(currentPoint, 15, bearing) quando ligado). Modo 2D (padrão) idêntico ao validado nas S57–S59. NÃO validado no Redmi ainda.
+Estado do repo no fim da S62: HEAD == 8dd852e (handoff S60, só docs), origin/main == 8dd852e. Working tree com 2 modificações não commitadas: M docs/HANDOFF.md (handoff S61) e M mobile/lib/widgets/activity_replay.dart (S62e — replay 2D limpo + TileProvider Esri, validado no Redmi).
 
-3.5 Remoção do POC temporário (S60d): _poc_3d_test.dart apagado; main.dart (sem import, sem rota /poc3d) e feed_page.dart (sem IconButton(threed_rotation)) restaurados — código completo entregue na S60. Confirmar na S61 via git status se foi aplicado.
+O que a S62 fez:
 
-3.6 Backup do .jks (S60e): usuário confirmou cópia na nuvem. Item S59f FECHADO.
+    Confirmou estado do repo (S48e) e http: ^1.6.0 no pubspec (S62b).
 
-## SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
+    Leu o activity_replay.dart do disco (versão S61b + esboço do TileProvider S61d com _cropAndScale stub).
+
+    Implementou o recorte real do TileProvider Esri (S62c): _cropAndScale virou Future<Uint8List>, decodifica o ancestral com ui.Image, recorta o quadrante correto com Canvas + drawImageRect, encoda PNG. Validado no Redmi: o cinza sumiu no replay.
+
+    Diagnosticou e tentou corrigir o bearing 2D (S62d): botão explore escondido atrás do X → movido para top: 56, left: 8; _toggleFollowBearing não girava ao ligar → corrigido; zoom 15 forçado diminuía o roteiro → tentativa A1b (centro no percurso, zoom atual, só rotaciona) + suavização. A experiência de rotação em 2D ficou ruim mesmo assim. Decisão do usuário: abandonar o bearing 2D.
+
+    Removeu completamente o bearing do activity_replay.dart (S62e): replay 2D validado na S59 + TileProvider Esri. Validado no Redmi: "funcionando como esperado".
+
+O que a S62 NÃO fez (fica para a S63):
+
+    Commit + push do handoff S61 (docs/HANDOFF.md), do activity_replay.dart final (S62e) e deste handoff S62. Prioridade nº 1 da S63.
+
+    Colar este handoff S62 em docs/HANDOFF.md (substituindo o handoff S61 que está lá) e commitar.
+
+    (Opcional, se o usuário quiser) Pluggar o TileProvider Esri no mapa do detalhe da atividade (activity_detail_page.dart) — o cinza "Map data not yet available" ainda aparece no detalhe (o provider só está no replay). Ver S62c.
+
+    3D real (pitch) — backlog pós-release (flutter_map_maplibre).
+
+    Warnings de build (S59h) — dívida técnica de médio/longo prazo.
+
+    Licença Esri — bloqueador não-código para monetização.
+
+Ação imediata da S63:
+powershell
+
+cd D:\Rumo
+git --no-pager log --oneline -5
+git status --short --untracked-files=all
+
+Esperado: HEAD == 8dd852e, origin/main == 8dd852e, working tree com M docs/HANDOFF.md e M mobile/lib/widgets/activity_replay.dart.
+SEÇÃO 2 — PRODUÇÃO E AMBIENTE
+
+    Backend: https://rumo-api-5s0b.onrender.com
+
+    Frontend Web: https://rumo-wheat.vercel.app
+
+    Repo local: D:\Rumo
+
+    Flutter: 3.50.1 / Dart 3.14.0 (C:\Users\nasci\flutter). Usar & "C:\Users\nasci\flutter\bin\flutter.bat" (nunca dart.exe).
+
+    SO: Windows 11 (26H2), PowerShell 5.1
+
+    Python: 3.13.7 (venv em D:\Rumo\backend\venv)
+
+    Android SDK: C:\Users\nasci\AppData\Local\Android\Sdk (SDK 36.0.0, NDK 27.0)
+
+    Java: 17.0.5 LTS
+
+    Celular de teste: Redmi Note 8 (Android 10, API 29, arm64). adb NÃO funciona (S54e). Instalação manual do APK.
+
+    Keystore: D:\Rumo\keys\rumo-release.jks (apontado por D:\Rumo\mobile\android\key.properties, alias rumo, SHA256 81:C8:...). Senha trocada na S59 (S59d). Backup na nuvem confirmado na S60 (S60e).
+
+    flutter_map: ^8.3.2 (pubspec.yaml). Não tem pitch — só bearing (S60a). O bearing 2D foi abandonado na S62 (S62d).
+
+    latlong2: ^0.10.1.
+
+    http: ^1.6.0 (confirmado no pubspec.yaml linha 15, S62b).
+
+Git ao fim da S62 (esperado):
+text
+
+8dd852e (HEAD -> main, origin/main) docs: handoff da Sessao 60 (...)
+a3559c4 docs: handoff da Sessao 59 (...)
+396a04b docs: handoff da Sessao 58 (...)
+b765f2a feat(mobile): atribuicao completa OSM/Esri via RichAttributionWidget (Sessao 58)
+dddf099 feat(mobile): detalhe passa paceLabel e avgSpeedMps ao ActivityReplayPage (Sessao 58)
+
+Atenção: o commit do handoff S61 + activity_replay.dart final (S62e) + handoff S62 ainda não foi feito — será na S63.
+SEÇÃO 3 — O QUE FOI FEITO NA SESSÃO 62 (detalhado)
+
+3.1 Estado do repo e http (S62b): git log → HEAD 8dd852e, origin/main 8dd852e. git status → M docs/HANDOFF.md (handoff S61) e M mobile/lib/widgets/activity_replay.dart (S61b + esboço TileProvider S61d). Select-String -Path pubspec.yaml -Pattern "http" → http: ^1.6.0 na linha 15. S61e resolvido.
+
+3.2 Leitura do activity_replay.dart (S62): arquivo lido em 2 partes (First 300 + Skip 300). Confirmado: bearing S61b presente (botão explore em top: 8, left: 8, _toggleFollowBearing, _syncCamera, _currentBearing), TileProvider S61d presente mas com _cropAndScale stub (retornava o ancestral inteiro, sem recorte). InteractiveFlag.none na linha 436.
+
+3.3 TileProvider Esri com recorte real (S62c): _cropAndScale virou Future<Uint8List>; decodifica o ancestral com ui.ImmutableBuffer + ui.ImageDescriptor.encoded + instantiateCodec + getNextFrame; calcula tilesPerSide = 1 << level, qSize = 256 / tilesPerSide, qx = targetX % tilesPerSide, qy = targetY % tilesPerSide, srcX = qx * qSize, srcY = qy * qSize; desenha com Canvas + drawImageRect num canvas 256×256 (FilterQuality.medium); encoda PNG (toByteData(format: ui.ImageByteFormat.png)); dispose de ancestor, cropped, picture. _findAncestorBytes passou a await _cropAndScale(...). Cache LRU continua guardando os bytes do ancestral (não o recorte). Validado no Redmi: o cinza "Map data not yet available" sumiu no replay (tela cheia).
+
+3.4 Diagnóstico e tentativa de correção do bearing 2D (S62d):
+
+    Botão explore escondido atrás do X da ActivityReplayPage (mesma posição top: 8, left: 8) → movido para top: 56, left: 8. Botão apareceu (screenshot do usuário).
+
+    _toggleFollowBearing só chamava moveAndRotate ao desligar (if (!_followBearing)), não ao ligar → corrigido para chamar _syncCamera ao ligar (gira mesmo com replay parado).
+
+    moveAndRotate(point, 15, bearing) forçava zoom 15 e o roteiro diminuía → tentativa A1b: centro no centro do percurso (_boundsCenter), zoom atual (_mapController.camera.zoom), só rotaciona. O roteiro inteiro fica visível.
+
+    Giro "horrível" (rápido/chicote) → suavização: interpolação angular com fator 0.12 por frame, delta normalizado para o caminho mais curto (_shortestAngleDelta), alvo atualizado a cada 5 m ou 200 ms, média móvel de 3 segmentos no _currentBearing (via atan2 de soma de senos/cossenos).
+
+    Resultado: a experiência de rotação em 2D ficou ruim mesmo com A1b + suavização. Decisão do usuário: abandonar o bearing 2D. "Só ficaria legal em 3D; em 2D não tem motivo para rotacionar."
+
+3.5 Remoção completa do bearing (S62e): activity_replay.dart final = replay 2D validado na S59 + TileProvider Esri (S62c). Removidos: import 'dart:math' as math;, MapController _mapController, _followBearing, _lastBearingPoint, _lastBearingUpdate, _smoothBearing, _boundsCenter, _toggleFollowBearing, _syncCamera, _currentBearing, _shortestAngleDelta, _computeBoundsCenter, constantes de suavização (_bearingSmoothingPoints, _bearingLerpFactor, _bearingMinMeters, _bearingMinMs), botão explore (top: 56, left: 8), mapController: _mapController no FlutterMap, _mapController.dispose() no dispose. Mantidos: TileProvider Esri completo, TileLayer do satélite com _esriTileProvider + maxNativeZoom: 19, MapOptions com CameraFit.bounds + initialCenter + initialZoom: 15 + maxZoom: 18 + InteractiveFlag.none, botão satélite (top: 8, right: 8), PolylineLayer (rota completa cinza + percorrida primária), MarkerLayer (círculo atual), RichAttributionWidget, controles (play/pause, slider, speed chips, tempo/pace/distância com fallback), _ReplaySnapshot, _buildSnapshot, _formatElapsed, _formatPaceOrSpeed, _formatDistance. Validado no Redmi: "funcionando como esperado".
+
+3.6 Observação sobre o detalhe da atividade (S62c): o mapa do detalhe (activity_detail_page.dart) ainda usa o TileLayer padrão (NetworkTileProvider) — o cinza "Map data not yet available" continua lá no detalhe. O TileProvider personalizado só foi plugado no ActivityReplay. A screenshot do detalhe da S62 mostra isso (mapa cinza com "Map data not yet available"). Se o usuário quiser o cinza sumindo também no detalhe, é pendência para a S63 (pluggar o provider no TileLayer do detalhe ou extrair o provider para um arquivo compartilhado, ex.: lib/widgets/esri_fallback_tile_provider.dart).
+SEÇÃO 4 — CONTRATOS DO BACKEND (INALTERADOS)
 
 Nenhuma mudança no backend desde S39. 180 testes passando. Contratos: POST /auth/register (público, 3/hour), PUT /users/me, ApiException.message, 401 sem revogação. O replay não tocou no backend. O Activity (mobile) expõe durationS, distanceM, elevationGainM, calories, avgPaceSPerKm, avgSpeedMps, bbox, e getters paceLabel, durationLabel, distanceLabel, caloriesLabel, startedAtLabel.
+SEÇÃO 5 — TESTE MANUAL — STATUS NA S62
+#	Fluxo	Status
+7.1–7.10	Item 7 completo (S53)	✅ Validado
+—	Fix toque no mapa (S54a)	✅ Validado no Redmi
+—	Item 8 (ícone + splash)	✅ Validado visualmente
+—	Item 10 (build release assinado)	✅ Validado no Redmi
+—	Upload de GPX/FIT	⚠️ Indisponível (file_picker removido, S55d)
+—	Replay em tela cheia (S57a)	✅ Validado no Redmi
+—	Toggle OSM ↔ Esri (S57d)	✅ Validado no Redmi (S58c)
+—	Tempo com fallback (S57d)	✅ Validado no Redmi (S58c)
+—	Pace/velocidade no rodapé (S57d)	✅ Validado no Redmi (S58c)
+—	Ajuste visual do rodapé (S57d)	✅ Validado no Redmi (S58c)
+—	Atribuição OSM/Esri completa (S58e)	✅ Validado no Redmi (S59a)
+—	Push do commit b765f2a (atribuição)	✅ Pushado (S59b)
+—	Teste de restauração do .jks	✅ OK — SHA256 confere (S59c)
+—	Senha do .jks trocada	✅ Feito (S59d)
+—	Review final do release (Blocos A–E)	✅ OK (S59e)
+—	Backup do .jks em lugar seguro	✅ Confirmado (nuvem) — S60e
+—	POC 3D de capacidade (pitch/bearing)	✅ Concluído — só bearing, sem pitch (S60a)
+—	Remoção do POC temporário	✅ Já efetiva (POC não existe)
+—	Satélite Esri sem "Map data not yet available" no replay	✅ Validado no Redmi (S62c) — TileProvider com recorte real
+—	Satélite Esri sem "Map data not yet available" no detalhe	❌ NÃO resolvido — detalhe ainda usa NetworkTileProvider (S62c) — pendência S63
+—	Bearing / rotação 2D ("Seguir direção")	❌ Abandonado (S62d) — experiência ruim em 2D; removido do código (S62e)
+—	Replay 2D limpo + TileProvider Esri	✅ Validado no Redmi (S62e) — "funcionando como esperado"
+—	Flyover 3D real (pitch)	❌ Inviável só com flutter_map — backlog pós-release (flutter_map_maplibre)
+SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
 
-## SEÇÃO 5 — TESTE MANUAL — STATUS NA S60
+Estado no início da S63:
+powershell
 
-| # | Fluxo | Status |
-|---|---|---|
-| 7.1–7.10 | Item 7 completo (S53) | ✅ Validado |
-| — | Fix toque no mapa (S54a) | ✅ Validado no Redmi |
-| — | Item 8 (ícone + splash) | ✅ Validado visualmente |
-| — | Item 10 (build release assinado) | ✅ Validado no Redmi |
-| — | Upload de GPX/FIT | ⚠️ Indisponível (file_picker removido, S55d) |
-| — | Replay em tela cheia (S57a) | ✅ Validado no Redmi |
-| — | Toggle OSM ↔ Esri (S57d) | ✅ Validado no Redmi (S58c) |
-| — | Tempo com fallback (S57d) | ✅ Validado no Redmi (S58c) |
-| — | Pace/velocidade no rodapé (S57d) | ✅ Validado no Redmi (S58c) |
-| — | Ajuste visual do rodapé (S57d) | ✅ Validado no Redmi (S58c) |
-| — | Atribuição OSM/Esri completa (S58e) | ✅ Validado no Redmi (S59a) |
-| — | Push do commit b765f2a (atribuição) | ✅ Pushado (S59b) |
-| — | Teste de restauração do .jks | ✅ OK — SHA256 confere (S59c) |
-| — | Senha do .jks trocada | ✅ Feito (S59d) |
-| — | Review final do release (Blocos A–E) | ✅ OK (S59e) |
-| — | Backup do .jks em lugar seguro | ✅ Confirmado (nuvem) — S60e |
-| — | POC 3D de capacidade (pitch/bearing) | ✅ Concluído — só bearing, sem pitch (S60a) |
-| — | activity_replay.dart com "Seguir direção" (bearing) | ⚠️ Escrito, NÃO validado no Redmi — pendência S61 |
-| — | Remoção do POC temporário | ⚠️ Aplicado na S60, confirmar no git status da S61 |
-| — | Flyover 3D real (pitch) | ❌ Inviável só com flutter_map — backlog pós-release (flutter_map_maplibre) |
+cd D:\Rumo
+git --no-pager log --oneline -5
+git status --short --untracked-files=all
 
-## SEÇÃO 6 — COMMITS PENDENTES / ESTADO DO REPO
+Esperado: HEAD == 8dd852e, origin/main == 8dd852e, working tree com M docs/HANDOFF.md e M mobile/lib/widgets/activity_replay.dart.
 
-Estado no início da S61:
-    cd D:\Rumo
-    git log --oneline -5
-    git status --short --untracked-files=all
-Esperado: HEAD == a3559c4, origin/main == a3559c4. Working tree pode mostrar M lib/widgets/activity_replay.dart, M lib/main.dart, M lib/pages/feed_page.dart, D lib/widgets/_poc_3d_test.dart, M docs/HANDOFF.md.
+Commit do handoff S62 (quando colar em docs/HANDOFF.md, na S63) + activity_replay.dart final (S62e):
+powershell
 
-Se sim: o primeiro passo da S61 é validar o bearing no Redmi (build APK → instalar → testar "Seguir direção" + regressão). Depois, commitar tudo.
+cd D:\Rumo
+git add docs/HANDOFF.md mobile/lib/widgets/activity_replay.dart
+git commit -m "feat(mobile): replay 2D limpo + TileProvider Esri com fallback e recorte real (Sessao 62); docs: handoff S61 e S62; bearing 2D abandonado"
+git push
 
-Commit do handoff S60 (quando colar em docs/HANDOFF.md, na S61):
-    cd D:\Rumo
-    git add docs/HANDOFF.md
-    git commit -m "docs: handoff da Sessao 60 (POC 3D: so bearing, sem pitch; decisao 2D+bearing; activity_replay com Seguir direcao nao validado; POC temporario removido; backup do .jks confirmado)"
-    git push
+Observação: o docs/HANDOFF.md no disco é o handoff S61 (copiado na S62, não commitado). Na S63, colar este handoff S62 em docs/HANDOFF.md (substituindo o S61) antes do commit — ou commitar o S61 primeiro e depois o S62. Recomendo: colar o S62 em docs/HANDOFF.md, commitar junto com o activity_replay.dart em um único commit (como acima), e pushar. O histórico do handoff S61 fica no commit anterior (8dd852e é o S60; o S61 nunca foi commitado — se quiser preservar o S61 no histórico, commitar o S61 antes; se não, o S62 substitui). Plano padrão: commitar o S61 primeiro (preserva o histórico), depois o S62 + activity_replay.dart. Comandos:
+powershell
 
-Commit do activity_replay.dart + remoção do POC (depois de validar o bearing no Redmi):
-    cd D:\Rumo
-    git add lib/widgets/activity_replay.dart lib/main.dart lib/pages/feed_page.dart
-    git rm lib/widgets/_poc_3d_test.dart
-    git commit -m "feat(mobile): ActivityReplay com toggle Seguir direcao (bearing dinamico) + remocao do POC 3D temporario (Sessao 60)"
-    git push
+cd D:\Rumo
+# 1. Commitar o handoff S61 (que está no disco)
+git add docs/HANDOFF.md
+git commit -m "docs: handoff da Sessao 61 (codigo S60 perdido; bearing reescrito nao validado; satelite Esri: placeholder 2521 bytes, maxNativeZoom/maxZoom nao resolvem; TileProvider personalizado com recorte real fica para S62)"
+# 2. Colar o handoff S62 em docs/HANDOFF.md, depois:
+git add docs/HANDOFF.md mobile/lib/widgets/activity_replay.dart
+git commit -m "feat(mobile): replay 2D limpo + TileProvider Esri com fallback e recorte real (Sessao 62); docs: handoff S62; bearing 2D abandonado"
+git push
 
-## SEÇÃO 7 — SCRIPTS ÚTEIS
+Atenção: o passo 1 commita o S61 que está no disco; o passo 2 exige que o usuário cole o S62 em docs/HANDOFF.md antes. Se preferir um commit só, pular o passo 1 e colar o S62 direto. Plano padrão = dois commits (preserva o S61 no histórico).
+SEÇÃO 7 — SCRIPTS ÚTEIS
 
 Backend (inalterado):
-    cd D:\Rumo\backend
-    docker compose -f docker-compose.test.yml up -d
-    .\venv\Scripts\Activate.ps1
-    python -m pytest -q          # Esperado: 180 passed
-    ruff check .                 # Esperado: All checks passed!
+powershell
+
+cd D:\Rumo\backend
+docker compose -f docker-compose.test.yml up -d
+.\venv\Scripts\Activate.ps1
+python -m pytest -q          # Esperado: 180 passed
+ruff check .                 # Esperado: All checks passed!
 
 Flutter analyze (arquivo específico):
-    cd D:\Rumo\mobile
-    & "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\widgets\activity_replay.dart
-    # Esperado: 1 issue (deprecated_member_use do material.dart, conhecido — S56d)
+powershell
+
+cd D:\Rumo\mobile
+& "C:\Users\nasci\flutter\bin\flutter.bat" analyze lib\widgets\activity_replay.dart
+# Esperado: 1 issue (deprecated_member_use do material.dart, conhecido — S56d)
 
 Build APK release (com workaround S55e):
-    cd D:\Rumo\mobile
-    & "C:\Users\nasci\flutter\bin\flutter.bat" clean
-    & "C:\Users\nasci\flutter\bin\flutter.bat" pub get
-    & "C:\Users\nasci\flutter\bin\flutter.bat" build apk --release
-    # APK gerado em: android\app\build\outputs\apk\release\app-release.apk
-    # Copiar manualmente (conferir Test-Path antes — regra S56):
-    Test-Path "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk"
-    Copy-Item "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk" "$env:USERPROFILE\Desktop\rumo-bearing-test.apk" -Force
+powershell
+
+cd D:\Rumo\mobile
+& "C:\Users\nasci\flutter\bin\flutter.bat" clean
+& "C:\Users\nasci\flutter\bin\flutter.bat" pub get
+& "C:\Users\nasci\flutter\bin\flutter.bat" build apk --release
+# APK gerado em: android\app\build\outputs\apk\release\app-release.apk
+# Copiar manualmente (conferir Test-Path antes — regra S56):
+Test-Path "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk"
+Copy-Item "D:\Rumo\mobile\android\app\build\outputs\apk\release\app-release.apk" "$env:USERPROFILE\Desktop\rumo-s63-test.apk" -Force
 
 Leitura de arquivos: <250 linhas: Get-Content <arquivo> -Encoding UTF8; 250–600: 2 partes (| Select-Object -First 250 e | Select-Object -Skip 250); 600+: 3 partes. NUNCA Get-Content arquivo -Skip N (S50a).
+SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
 
-## SEÇÃO 8 — DÍVIDAS TÉCNICAS E BACKLOG DETALHADO
+8.1 Fechadas na S62
 
-8.1 Fechadas na S60
-- Handoff S59 commitado + push (a3559c4). ✅
-- POC 3D de capacidade concluído — só bearing, sem pitch. ✅
-- Decisão do usuário: aceitar bearing (2.5D). ✅
-- Backup do .jks confirmado (nuvem) — S59f fechado. ✅
-- Remoção do POC temporário. ✅ (confirmar no git status)
+    http: ^1.6.0 confirmado no pubspec (S62b). ✅
 
-8.2 Abertas / pendentes (S61)
+    TileProvider Esri com recorte real (S62c) — validado no Redmi. ✅
 
-Prioridade 1 — Validar activity_replay.dart com "Seguir direção" (bearing) no Redmi. Build APK → instalar → abrir atividade → "▶ Reproduzir" → tela cheia → tocar no botão explore (topo esquerdo) → o mapa deve girar acompanhando a direção da rota. Tocar de novo → volta ao 2D (norte). Regressão: sem tocar no botão, o replay deve estar idêntico ao validado nas S57–S59. Se OK → commit + push (Seção 6).
+    Bearing 2D diagnosticado e abandonado (S62d) — removido do código (S62e). ✅
 
-Prioridade 2 — Commit do handoff S60 (este arquivo) + commit do activity_replay.dart + remoção do POC (depois de validar o bearing).
+    activity_replay.dart final (replay 2D + TileProvider Esri) validado no Redmi (S62e). ✅
 
-Prioridade 3 — 3D real (pitch) — BACKLOG PÓS-RELEASE. O flutter_map 8.3.2 não tem pitch. Para 3D real (estilo Strava/Haylou), migrar para flutter_map_maplibre (tem pitch nativo). Mudança de escopo maior (substituir o pacote de mapas do ActivityReplay) — sessão dedicada futura, pós-release. O usuário registrou que "para o mercado temos que levar o que tem de melhor" — mas a decisão da S60 foi aceitar o bearing por agora e deixar o 3D real no backlog. Não é bloqueador do release.
+8.2 Abertas / pendentes (S63)
+
+Prioridade 1 — Commit + push do handoff S61, do activity_replay.dart final (S62e) e do handoff S62 (Seção 6). O release está pronto; o que falta é commitar o que foi validado na S62.
+
+Prioridade 2 — (Opcional, se o usuário quiser) Pluggar o TileProvider Esri no mapa do detalhe da atividade (activity_detail_page.dart). O cinza "Map data not yet available" ainda aparece no detalhe (S62c). Opções:
+
+    (a) Extrair _EsriFallbackTileProvider + _EsriFallbackImageProvider para um arquivo compartilhado (ex.: lib/widgets/esri_fallback_tile_provider.dart) e usar no TileLayer do detalhe e do replay.
+
+    (b) Duplicar o provider no detalhe (pior — código duplicado).
+
+    Recomendo (a) — extrair para arquivo compartilhado. É uma mudança média (mover ~180 linhas, ajustar imports no activity_replay.dart e no activity_detail_page.dart). Validar no Redmi: o cinza some no detalhe também. Perguntar ao usuário se quer isso agora ou se fica para depois do release.
+
+Prioridade 3 — 3D real (pitch) — BACKLOG PÓS-RELEASE. O flutter_map 8.3.2 não tem pitch. Para 3D real (estilo Strava/Haylou), migrar para flutter_map_maplibre (tem pitch nativo). Mudança de escopo maior — sessão dedicada futura, pós-release. O bearing 2D foi abandonado (S62d); o flyover 3D (pitch + heading) continua no backlog.
 
 Prioridade 4 — Warnings de build (S59h). Gradle 9.3.1 (quer ≥ 9.5.0), AGP 9.1.1 (quer ≥ 9.3.1), Kotlin 2.4.10 (quer ≥ 2.4.20), "migrate to Built-in Kotlin". Dívida técnica de médio/longo prazo. Não mexer agora.
 
@@ -186,93 +257,142 @@ Prioridade 5 — Reativar o file_picker quando o ecossistema migrar para AGP 9 (
 
 Prioridade 6 — Migração material.dart → material_ui.dart (S56d). Dívida do ecossistema. Só quando o Flutter estabilizar a API do material_ui. Não fazer agora.
 
-Backlog pós-release — Flyover 3D real (estilo Strava Flyover). PEDIDO ATIVO DO USUÁRIO (S58i), reavaliado na S60: inviável só com flutter_map; exige flutter_map_maplibre. ~1–2 sessões, risco médio (substituir pacote de mapas).
+Backlog pós-release — Flyover 3D real (estilo Strava Flyover). PEDIDO ATIVO DO USUÁRIO (S58i), reavaliado na S60 e S62: inviável só com flutter_map; exige flutter_map_maplibre. ~1–2 sessões, risco médio (substituir pacote de mapas). O bearing 2D foi abandonado (S62d) — o efeito "seguir direção" só faz sentido em 3D.
 
 Backlog pós-release — Replay fiel com pace variável (Opção B). Exige timestamp por ponto no ActivityTrack + parser GPX/FIT + TrackResponse. ~2–3 sessões, risco médio em prod.
 
-Backlog pós-release — Replay no web. Sessão separada. O ActivityReplay é puro Dart (sem código nativo), então deve funcionar no web, mas precisa validar o flutter_map web.
+Backlog pós-release — Replay no web. Sessão separada. O ActivityReplay é puro Dart (sem código nativo), então deve funcionar no web, mas precisa validar o flutter_map web. Atenção: o TileProvider Esri usa dart:ui (ui.Image, Canvas, drawImageRect, toByteData) — isso funciona no web? dart:ui no web tem suporte parcial; toByteData pode não funcionar igual. Validar na sessão do replay web.
 
-Backlog pós-release — Marcador com seta orientada pelo heading (em vez de círculo). Refinamento visual. (Com o bearing dinâmico da S60, isso ganha relevância — o marcador poderia girar junto.)
+Backlog pós-release — Marcador com seta orientada pelo heading (em vez de círculo). Refinamento visual. (Com o bearing 2D abandonado, isso perde relevância — só faria sentido no flyover 3D.)
 
 Backlog pós-release — Licença Esri. Antes de monetizar o Rumo, revisar a licença do Esri World Imagery (uso gratuito só para apps sem receita e <1M tiles/mês) ou trocar de provedor (MapTiler/Mapbox com chave gratuita). Bloqueador não-código para o lançamento comercial.
+SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S62)
 
-## SEÇÃO 9 — PEDIDO EXPLÍCITO DO USUÁRIO (histórico + S60)
+    S21–S60: acordos mantidos. S57 — tela cheia executada e validada. S58 — etapas 2.2/2.3 + validação + push; atribuição completa commitada; 3D registrado como pedido ativo (S58i). S59 — validação da atribuição + push + teste do .jks + senha trocada + review final A–E; release FECHADO. S60 — POC 3D (só bearing, sem pitch); decisão 2D+bearing; activity_replay com bearing não validado; POC removido; backup do .jks confirmado. S61 — diagnóstico do repo (código S60 perdido); bearing reescrito; problema do satélite Esri diagnosticado (placeholder 2521 bytes); solução definitiva esboçada; handoff.
 
-- S21–S59: acordos mantidos. S57 — tela cheia executada e validada. S58 — etapas 2.2/2.3 + validação + push; atribuição completa commitada; 3D registrado como pedido ativo (S58i). S59 — validação da atribuição + push + teste do .jks + senha trocada + review final A–E; release FECHADO.
-- S60 — pedido executado: testar 3D no flutter_map (POC). Resultado: só bearing, sem pitch. Decisão: aceitar bearing (2.5D); 3D real = backlog pós-release (flutter_map_maplibre).
-- S60 — pedido novo: "faça o handoff bem feito para que o próximo chat fique por dentro de tudo, se possível faça naquele esquema o botão de copiar." → este handoff, com bloco de copiar no final.
-- S60 — registro do usuário: "para o mercado temos que levar o que tem de melhor" (Haylou/Strava têm 3D). Registrado como motivação para o backlog de 3D real (flutter_map_maplibre), mas a decisão da S60 foi aceitar o bearing por agora.
+    S62 — pedidos: (1) confirmar acordos + avisar antes de o chat acabar no meio do código (limite do chat mensurável vs limite do site/IA não mensurável) — S62a; (2) implementar a solução definitiva do satélite Esri (TileProvider com recorte real) — S62c, validado; (3) validar o bearing 2D — testado, experiência ruim, abandonado (S62d); (4) remover o bearing e deixar o replay 2D limpo + TileProvider Esri — S62e, validado ("funcionando como esperado"); (5) fazer o handoff — este arquivo.
 
-## SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 60)
+SEÇÃO 10 — PERCENTUAL DE PRONTIDÃO DO PROJETO (fim da Sessão 62)
+Área	%	Observação
+Backend	~95%	inalterado (180 testes, ruff; prod OK)
+Web	~99%	inalterado (prod OK)
+Mobile	~99,5%	subiu vs. S61 (~99%): o TileProvider Esri com recorte real resolveu o cinza no replay (S62c); o replay 2D limpo + TileProvider Esri foi validado no Redmi ("funcionando como esperado", S62e); o bearing 2D foi abandonado (S62d) — decisão de produto, não regressão. Pendências: (a) o detalhe da atividade ainda mostra o cinza Esri (S62c — opcional, S63); (b) upload GPX/FIT indisponível (file_picker/AGP 9); (c) warnings de build (S59h).
+Bloqueadores não-código	~20%	inalterado: licença Esri (monetização), contas Google Play/Apple e keystore OK. Backup do .jks confirmado (S60e).
+MVP consolidado	~98%	subiu vs. S61 (~97%): o satélite Esri no replay está resolvido (S62c) e o replay 2D está validado (S62e); o bearing 2D foi abandonado conscientemente (S62d). Pendência principal: commit + push do que foi validado na S62 (S63, Prioridade 1). O detalhe da atividade com cinza Esri é polimento opcional (S63, Prioridade 2).
 
-| Área | % | Observação |
-|---|---|---|
-| Backend | ~95% | inalterado (180 testes, ruff; prod OK) |
-| Web | ~99% | inalterado (prod OK) |
-| Mobile | ~99,9% | inalterado vs. S59: atribuição validada, .jks íntegro, senha trocada, review final A–E OK. O bearing dinâmico foi escrito mas não validado — não conta como entregue até validação no Redmi. Upload GPX/FIT indisponível (file_picker/AGP 9). |
-| Bloqueadores não-código | ~20% | inalterado: licença Esri (monetização), contas Google Play/Apple e keystore OK. Backup do .jks confirmado (S60e) — risco reduzido. |
-| MVP consolidado | ~98% | inalterado vs. S59: release fechado e pronto para submeter. Falta o bearing validado (S61) e o upload GPX/FIT (dívida do ecossistema). 3D real = backlog pós-release. |
+Estimativa até "pronto para submeter": ~0,5 sessão (S63) — commit + push do handoff S61 + activity_replay.dart final + handoff S62. O release em si está pronto; o que resta é commitar o que foi validado na S62. O detalhe da atividade com cinza Esri é polimento opcional (não bloqueia o release).
 
-Estimativa até "pronto para submeter": ~0 sessão — o release está pronto para submeter. O bearing (S60c) é um incremento pós-release, não bloqueador. O que resta é validar o bearing (S61) e commitar.
+Bloqueador não-código para monetização: licença Esri World Imagery (S57c/S57f/S62) — revisar antes de monetizar ou trocar de provedor.
+SEÇÃO 11 — BACKLOG DA SESSÃO 63 (planejamento)
 
-Bloqueador não-código para monetização: licença Esri World Imagery (S57c/S57f) — revisar antes de monetizar ou trocar de provedor.
-
-## SEÇÃO 11 — BACKLOG DA SESSÃO 61 (planejamento)
-
-Base: repo em a3559c4 (origin sincronizado). Working tree pode ter activity_replay.dart (bearing), main.dart/feed_page.dart (remoção do POC), _poc_3d_test.dart (deletado), docs/HANDOFF.md (este handoff) — verificar com git status.
+Base: repo em 8dd852e (origin sincronizado). Working tree com M docs/HANDOFF.md (handoff S61) e M mobile/lib/widgets/activity_replay.dart (S62e, validado no Redmi).
 
 Ordem sugerida:
-1. Verificar git status (S48e): git log --oneline -5 + git status --short --untracked-files=all. Esperado: HEAD == a3559c4, origin/main == a3559c4, working tree com as modificações da S60 (ver Seção 6).
-2. Validar o bearing no Redmi (Prioridade 1): build APK → rumo-bearing-test.apk → instalar → abrir atividade → "▶ Reproduzir" → tela cheia → tocar no botão explore (topo esquerdo) → o mapa gira acompanhando a direção? Tocar de novo → volta ao 2D? Regressão OK (sem tocar no botão, replay idêntico ao S59)?
-3. Se o bearing OK: commitar activity_replay.dart + remoção do POC (Seção 6) + commitar o handoff S60 + push.
-4. Se o bearing NÃO OK: diagnosticar (o moveAndRotate pode ter comportamento diferente no replay; o AnimatedBuilder reconstrói a cada frame — pode haver conflito com o MapController.moveAndRotate síncrono no build; ajustar e revalidar). Não commitar até validar.
-5. Confirmar backup do .jks — já confirmado na S60e. Nada a fazer.
-6. Warnings de build (S59h) — deixar para sessão futura de upgrade (não agora).
-7. 3D real (pitch) — backlog pós-release (flutter_map_maplibre). Não fazer agora.
+
+    Verificar git status (S48e): git --no-pager log --oneline -5 + git status --short --untracked-files=all. Esperado: HEAD == 8dd852e, origin/main == 8dd852e, M docs/HANDOFF.md + M mobile/lib/widgets/activity_replay.dart.
+
+    Commitar o handoff S61 (que está no disco) — preserva o histórico (Seção 6, passo 1).
+
+    Colar este handoff S62 em docs/HANDOFF.md (substituindo o S61).
+
+    Commitar o handoff S62 + activity_replay.dart final (S62e) — Seção 6, passo 2. Push.
+
+    (Opcional — perguntar ao usuário) Pluggar o TileProvider Esri no mapa do detalhe da atividade (activity_detail_page.dart) — extrair o provider para arquivo compartilhado (lib/widgets/esri_fallback_tile_provider.dart), usar no detalhe e no replay, validar no Redmi (o cinza some no detalhe também). Se o usuário não quiser agora, deixar para depois do release.
+
+    Warnings de build (S59h) — deixar para sessão futura de upgrade (não agora).
+
+    3D real (pitch) — backlog pós-release (flutter_map_maplibre). Não fazer agora.
 
 Não esquecer:
-- Licença Esri (S57c/S57f) — bloqueador não-código para monetização.
-- 3D real (pitch) — inviável só com flutter_map; backlog pós-release (flutter_map_maplibre).
-- Upload GPX/FIT — indisponível (file_picker/AGP 9).
-- Warnings de build (S59h) — dívida técnica de médio/longo prazo.
-- material.dart → material_ui.dart — dívida do ecossistema (S56d).
 
-## SEÇÃO 12 — RESUMO EXECUTIVO PARA A S61
+    Licença Esri (S57c/S57f/S62) — bloqueador não-código para monetização.
 
-Primeiro: git status (S48e). Esperado: HEAD == a3559c4, origin/main == a3559c4, working tree com activity_replay.dart (bearing), main.dart/feed_page.dart (remoção do POC), _poc_3d_test.dart deletado, docs/HANDOFF.md (handoff S60).
+    3D real (pitch) — inviável só com flutter_map; backlog pós-release (flutter_map_maplibre). O bearing 2D foi abandonado (S62d).
 
-Segundo: validar o bearing no Redmi — build APK → rumo-bearing-test.apk → instalar → abrir atividade → "▶ Reproduzir" → tela cheia → botão explore (topo esquerdo) → o mapa gira acompanhando a direção? Tocar de novo → volta ao 2D? Regressão OK?
+    Upload GPX/FIT — indisponível (file_picker/AGP 9).
 
-Terceiro: se OK, commitar activity_replay.dart + remoção do POC + handoff S60 + push. Se NÃO OK, diagnosticar o bearing (conflito AnimatedBuilder × moveAndRotate síncrono no build) e revalidar — não commitar até validar.
+    Warnings de build (S59h) — dívida técnica de médio/longo prazo.
 
-Quarto: registrar que 3D real (pitch) é inviável só com flutter_map — backlog pós-release (flutter_map_maplibre). Confirmar backup do .jks (já confirmado na S60e).
+    material.dart → material_ui.dart — dívida do ecossistema (S56d).
+
+    Detalhe da atividade ainda mostra o cinza Esri (S62c) — polimento opcional (S63, Prioridade 2).
+
+    dart:ui no web (TileProvider Esri) — validar na sessão do replay web (backlog pós-release).
+
+SEÇÃO 12 — RESUMO EXECUTIVO PARA A S63
+
+Primeiro: git status (S48e). Esperado: HEAD == 8dd852e, origin/main == 8dd852e, M docs/HANDOFF.md + M mobile/lib/widgets/activity_replay.dart.
+
+Segundo: commitar o handoff S61 (que está no disco) — preserva o histórico. Depois colar este handoff S62 em docs/HANDOFF.md, commitar junto com o activity_replay.dart final (S62e) e pushar (Seção 6).
+
+Terceiro (opcional — perguntar ao usuário): pluggar o TileProvider Esri no mapa do detalhe da atividade (activity_detail_page.dart) — extrair o provider para arquivo compartilhado, usar no detalhe e no replay, validar no Redmi. Se o usuário não quiser agora, deixar para depois do release.
 
 Não esquecer:
-- Licença Esri (S57c/S57f).
-- 3D real (pitch) — backlog pós-release (flutter_map_maplibre).
-- Upload GPX/FIT (file_picker/AGP 9).
-- Warnings de build (S59h) — dívida técnica.
-- material.dart → material_ui.dart (S56d).
+
+    Licença Esri (S57c/S57f/S62).
+
+    3D real (pitch) — backlog pós-release (flutter_map_maplibre). Bearing 2D abandonado (S62d).
+
+    Upload GPX/FIT (file_picker/AGP 9).
+
+    Warnings de build (S59h) — dívida técnica.
+
+    material.dart → material_ui.dart (S56d).
+
+    Detalhe da atividade com cinza Esri (S62c) — polimento opcional.
+
+    dart:ui no web (TileProvider Esri) — validar na sessão do replay web.
 
 O que NÃO fazer:
-- Reconstruir arquivo a partir de Select-String (S47a).
-- Assumir AuthService.instance (S47b).
-- Rodar pytest sem container (S47c).
-- Confiar no handoff sem git log/git status (S48e).
-- Usar Get-Content -Skip no PS 5.1 (S50a).
-- Usar attributionBuilder no TileLayer (S53d).
-- Assumir que a faixa "DEBUG" é bug (S53e).
-- Usar dart.exe com caminho completo (S54).
-- Tentar adb install/adb uninstall (S54e).
-- Assumir que o IgnorePointer do S54a existe no código (S56c — não existe).
-- Tentar adicionar line_animator (S56b — conflito de dependência).
-- Trocar material.dart por material_ui.dart agora (S56d).
-- Rodar Copy-Item do APK sem conferir Test-Path (S56).
-- Trocar a URL do Esri de {z}/{y}/{x} para {z}/{x}/{y} (S57c — a ordem do Esri é diferente e é intencional).
-- Introduzir url_launcher sem confirmar o pubspec.yaml (S58e).
-- Colar senha do keystore no chat (S59d — trocada; rodar keytool localmente e mandar só o SHA256).
-- Mexer em Gradle/AGP/Kotlin agora (S59h — dívida técnica de médio/longo prazo, não bloquear o release).
-- Regredir o 2D do replay ao implementar o 3D (S60 — cuidado ao mexer no ActivityReplay já validado).
-- Assumir que o flutter_map tem pitch (S60a — não tem; só bearing). Para 3D real, flutter_map_maplibre (backlog pós-release).
+
+    Reconstruir arquivo a partir de Select-String (S47a).
+
+    Assumir AuthService.instance (S47b).
+
+    Rodar pytest sem container (S47c).
+
+    Confiar no handoff sem git log/git status (S48e).
+
+    Usar Get-Content -Skip no PS 5.1 (S50a).
+
+    Usar attributionBuilder no TileLayer (S53d).
+
+    Assumir que a faixa "DEBUG" é bug (S53e).
+
+    Usar dart.exe com caminho completo (S54).
+
+    Tentar adb install/adb uninstall (S54e).
+
+    Assumir que o IgnorePointer do S54a existe no código (S56c — não existe).
+
+    Tentar adicionar line_animator (S56b — conflito de dependência).
+
+    Trocar material.dart por material_ui.dart agora (S56d).
+
+    Rodar Copy-Item do APK sem conferir Test-Path (S56).
+
+    Trocar a URL do Esri de {z}/{y}/{x} para {z}/{x}/{y} (S57c — a ordem do Esri é diferente e é intencional).
+
+    Introduzir url_launcher sem confirmar o pubspec.yaml (S58e).
+
+    Colar senha do keystore no chat (S59d — trocada; rodar keytool localmente e mandar só o SHA256).
+
+    Mexer em Gradle/AGP/Kotlin agora (S59h — dívida técnica de médio/longo prazo, não bloquear o release).
+
+    Regredir o 2D do replay ao implementar o bearing (S60 — cuidado ao mexer no ActivityReplay já validado).
+
+    Assumir que o flutter_map tem pitch (S60a — não tem; só bearing). Para 3D real, flutter_map_maplibre (backlog pós-release).
+
+    Achar que maxNativeZoom/maxZoom resolvem o placeholder do Esri (S61c — o Esri retorna HTTP 200 com JPEG cinza de 2521 bytes; maxNativeZoom/maxZoom só funcionam com erro 404).
+
+    Entregar o _cropAndScale retornando o ancestral inteiro (S61d — causa deslocamento visual; precisa do recorte real com ui.Image + Canvas + drawImageRect).
+
+    Colocar comando PowerShell em bloco text (S61 — acordo 6; usar bloco powershell).
+
+    Reintroduzir o bearing/rotação 2D no activity_replay.dart (S62d — experiência ruim em 2D; abandonado conscientemente; só faz sentido em 3D com flutter_map_maplibre).
+
+    Esquecer o aviso preventivo antes de bloco grande de código (S62a — anunciar antes; separar limite do chat do limite do site/IA).
+
+    Achar que o TileProvider Esri já está no detalhe da atividade (S62c — só está no replay; o detalhe ainda usa NetworkTileProvider).
 
 Regra de ouro: não tenho acesso ao disco. Pedir Get-Content inteiro. Nunca inventar caminho. Nunca reescrever arquivo não recebido.
