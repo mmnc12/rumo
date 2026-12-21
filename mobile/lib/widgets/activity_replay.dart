@@ -1,27 +1,224 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../models/activity_track.dart';
 
+/// [Sessão 61/62] TileProvider personalizado para Esri World Imagery.
+///
+/// O Esri, em áreas sem dados de alta resolução, retorna HTTP 200 com um
+/// JPEG cinza de 2521 bytes ("Map data not yet available"). O flutter_map
+/// trata isso como tile válido e renderiza o cinza. `maxNativeZoom` não
+/// resolve porque o servidor não retorna erro.
+///
+/// Este provider detecta o placeholder pelo tamanho (2521 bytes) e faz
+/// fallback para o tile ancestral do nível superior: busca o ancestral,
+/// recorta o quadrante correspondente e amplia para 256x256.
+class _EsriFallbackTileProvider extends TileProvider {
+  _EsriFallbackTileProvider();
+
+  static const int _placeholderBytes = 2521;
+  static const int _maxFallbackLevels = 8;
+  static const int _ancestorCacheMax = 64;
+
+  final Map<String, Uint8List?> _ancestorCache = {};
+  final List<String> _ancestorCacheOrder = [];
+
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
+    return _EsriFallbackImageProvider(
+      coordinates: coordinates,
+      options: options,
+      cache: _ancestorCache,
+      cacheOrder: _ancestorCacheOrder,
+    );
+  }
+}
+
+class _EsriFallbackImageProvider
+    extends ImageProvider<_EsriFallbackImageProvider> {
+  _EsriFallbackImageProvider({
+    required this.coordinates,
+    required this.options,
+    required this.cache,
+    required this.cacheOrder,
+  });
+
+  final TileCoordinates coordinates;
+  final TileLayer options;
+  final Map<String, Uint8List?> cache;
+  final List<String> cacheOrder;
+
+  @override
+  Future<_EsriFallbackImageProvider> obtainKey(
+      ImageConfiguration configuration) {
+    return SynchronousFuture<_EsriFallbackImageProvider>(this);
+  }
+
+  @override
+  ImageStreamCompleter loadImage(
+    _EsriFallbackImageProvider key,
+    ImageDecoderCallback decode,
+  ) {
+    return MultiFrameImageStreamCompleter(
+      codec: _loadAsync(decode),
+      scale: 1.0,
+    );
+  }
+
+  Future<ui.Codec> _loadAsync(ImageDecoderCallback decode) async {
+    final httpClient = http.Client();
+    try {
+      // 1. Buscar o tile atual.
+      final currentUrl = _buildUrl(coordinates.z, coordinates.x, coordinates.y);
+      final currentBytes = await _fetchBytes(httpClient, currentUrl);
+
+      // 2. Se não for placeholder, usar diretamente.
+      if (currentBytes != null && !_isPlaceholder(currentBytes)) {
+        final buffer = await ui.ImmutableBuffer.fromUint8List(currentBytes);
+        return await decode(buffer);
+      }
+
+      // 3. É placeholder ou falhou: buscar ancestral e recortar.
+      final fallbackBytes = await _findAncestorBytes(httpClient);
+      if (fallbackBytes != null) {
+        final buffer = await ui.ImmutableBuffer.fromUint8List(fallbackBytes);
+        return await decode(buffer);
+      }
+
+      // 4. Nenhum ancestral com dados: retornar tile vazio (transparente).
+      final buffer = await ui.ImmutableBuffer.fromUint8List(_transparentPng);
+      return await decode(buffer);
+    } finally {
+      httpClient.close();
+    }
+  }
+
+  Future<Uint8List?> _findAncestorBytes(http.Client client) async {
+    int z = coordinates.z;
+    int x = coordinates.x;
+    int y = coordinates.y;
+
+    for (int level = 1;
+        level <= _EsriFallbackTileProvider._maxFallbackLevels;
+        level++) {
+      z -= 1;
+      x = x ~/ 2;
+      y = y ~/ 2;
+      if (z < 0) break;
+
+      final cacheKey = '$z/$x/$y';
+      if (cache.containsKey(cacheKey)) {
+        final cached = cache[cacheKey];
+        if (cached != null) {
+          return await _cropAndScale(
+              cached, coordinates.x, coordinates.y, level);
+        }
+        continue;
+      }
+
+      final url = _buildUrl(z, x, y);
+      final bytes = await _fetchBytes(client, url);
+      if (bytes != null && !_isPlaceholder(bytes)) {
+        cache[cacheKey] = bytes;
+        cacheOrder.add(cacheKey);
+        if (cacheOrder.length >
+            _EsriFallbackTileProvider._ancestorCacheMax) {
+          final oldest = cacheOrder.removeAt(0);
+          cache.remove(oldest);
+        }
+        return await _cropAndScale(
+            bytes, coordinates.x, coordinates.y, level);
+      }
+      cache[cacheKey] = null;
+    }
+    return null;
+  }
+
+  /// Recorta a sub-região correspondente do tile ancestral e amplia para
+  /// 256x256. O tile filho `(targetX, targetY)` no nível `z` corresponde ao
+  /// quadrante `(targetX % 2^level, targetY % 2^level)` do ancestral em
+  /// `z - level`, cujo tamanho é `256 / 2^level`.
+  Future<Uint8List> _cropAndScale(
+    Uint8List ancestorBytes,
+    int targetX,
+    int targetY,
+    int level,
+  ) async {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(ancestorBytes);
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    final codec = await descriptor.instantiateCodec();
+    final frame = await codec.getNextFrame();
+    final ui.Image ancestor = frame.image;
+
+    final int tilesPerSide = 1 << level; // 2^level
+    final double qSize = 256.0 / tilesPerSide;
+    final int qx = targetX % tilesPerSide;
+    final int qy = targetY % tilesPerSide;
+    final double srcX = qx * qSize;
+    final double srcY = qy * qSize;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final dstRect = const Rect.fromLTWH(0, 0, 256, 256);
+    final srcRect = Rect.fromLTWH(srcX, srcY, qSize, qSize);
+    final paint = Paint()..filterQuality = FilterQuality.medium;
+    canvas.drawImageRect(ancestor, srcRect, dstRect, paint);
+    final picture = recorder.endRecording();
+    final ui.Image cropped = await picture.toImage(256, 256);
+    final byteData = await cropped.toByteData(format: ui.ImageByteFormat.png);
+
+    ancestor.dispose();
+    cropped.dispose();
+    picture.dispose();
+
+    if (byteData == null) {
+      return ancestorBytes;
+    }
+    return byteData.buffer.asUint8List();
+  }
+
+  String _buildUrl(int z, int x, int y) {
+    return options.urlTemplate!
+        .replaceAll('{z}', '$z')
+        .replaceAll('{x}', '$x')
+        .replaceAll('{y}', '$y');
+  }
+
+  Future<Uint8List?> _fetchBytes(http.Client client, String url) async {
+    try {
+      final response = await client.get(Uri.parse(url));
+      if (response.statusCode == 200) return response.bodyBytes;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _isPlaceholder(Uint8List bytes) {
+    return bytes.length == _EsriFallbackTileProvider._placeholderBytes;
+  }
+
+  static final Uint8List _transparentPng = Uint8List.fromList([
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+    0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+    0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+    0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
+    0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+    0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+    0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+    0x42, 0x60, 0x82,
+  ]);
+}
+
 /// Replay animado do percurso (estilo Flyby/Relive).
-///
-/// Opção A da Sessão 56: velocidade constante (progresso por distância),
-/// sem tocar no backend/contrato. O `ActivityTrack` não tem timestamp por
-/// ponto, então a animação percorre a polyline em ritmo uniforme.
-///
-/// - Mapa FIXO no MVP (sem `MapController`, sem "mapa persegue").
-/// - Interpolação manual por distância acumulada (sem `line_animator`).
-/// - `totalDuration` opcional: se fornecido e > 0, mostra tempo decorrido
-///   real (`totalDuration * progresso`). Se null ou zero, tenta estimar
-///   por `avgSpeedMps` (prefixo `~`); se também null, mostra `—`.
-/// - [Sessão 57] Toggle OSM ↔ Esri World Imagery (satélite).
-///   Esri é gratuito para apps sem receita e <1M tiles/mês; revisar
-///   licença antes de monetizar o Rumo.
-/// - [Sessão 58] Atribuição completa via `RichAttributionWidget` (um só
-///   widget que troca o conteúdo conforme o modo OSM/Esri). Substitui a
-///   atribuição mínima da S57 (Text 9px). `showFlutterMapAttribution:
-///   false` esconde o crédito padrão ao pacote (não queremos).
 class ActivityReplay extends StatefulWidget {
   const ActivityReplay({
     super.key,
@@ -36,20 +233,8 @@ class ActivityReplay extends StatefulWidget {
   final ActivityTrack track;
   final Duration? totalDuration;
   final double height;
-
-  /// Raio dos cantos do mapa e do rodapé de controles.
-  ///
-  /// Padrão 12 (uso inline no detalhe da atividade). Na tela cheia
-  /// (Sessão 57), passar `0` para o mapa colar nas bordas.
   final double borderRadius;
-
-  /// Rótulo de pace médio já formatado (ex.: `5:30 /km`).
-  /// Vem de `Activity.paceLabel`. Se null, cai para velocidade média.
   final String? paceLabel;
-
-  /// Velocidade média em m/s. Usada (a) como fallback do tempo decorrido
-  /// quando `totalDuration` é null/zero e (b) como métrica no rodapé
-  /// quando `paceLabel` é null.
   final double? avgSpeedMps;
 
   @override
@@ -62,37 +247,27 @@ class _ActivityReplayState extends State<ActivityReplay>
   late final List<double> _cumulativeDistances;
   late final double _totalDistanceM;
 
-  /// Velocidades disponíveis (multiplicador do tempo base).
-  static const List<double> _speedOptions = [1, 2, 10, 60];
+  final _EsriFallbackTileProvider _esriTileProvider =
+      _EsriFallbackTileProvider();
 
+  static const List<double> _speedOptions = [1, 2, 10, 60];
   double _speed = 1;
   bool _isPlaying = false;
-
-  /// [Sessão 57] Modo satélite (Esri World Imagery) vs. OSM padrão.
   bool _satellite = false;
 
-  /// Duração base do replay em velocidade 1×.
   static const Duration _baseDuration = Duration(seconds: 10);
-
-  // [Sessão 57] URLs dos tiles. Atenção: o Esri usa {z}/{y}/{x} (ordem
-  // diferente do OSM, que é {z}/{x}/{y}). O `flutter_map` aceita qualquer
-  // ordem nos placeholders — não é bug.
   static const String _osmUrl =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   static const String _esriUrl =
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   static const String _osmAttribution = '© OpenStreetMap contributors';
-  static const String _esriAttribution =
-      'Esri, Maxar, Earthstar Geographics';
+  static const String _esriAttribution = 'Esri, Maxar, Earthstar Geographics';
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: _baseDuration,
-    )..addStatusListener(_onStatusChanged);
-
+    _controller = AnimationController(vsync: this, duration: _baseDuration)
+      ..addStatusListener(_onStatusChanged);
     _computeDistances();
   }
 
@@ -128,9 +303,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       _controller.stop();
       setState(() => _isPlaying = false);
     } else {
-      if (_controller.value >= 1.0) {
-        _controller.value = 0.0;
-      }
+      if (_controller.value >= 1.0) _controller.value = 0.0;
       _controller.forward();
       setState(() => _isPlaying = true);
     }
@@ -141,9 +314,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       _speed = newSpeed;
       _controller.duration = _baseDuration * (1 / newSpeed);
     });
-    if (_isPlaying) {
-      _controller.forward();
-    }
+    if (_isPlaying) _controller.forward();
   }
 
   void _onSliderChanged(double value) {
@@ -153,14 +324,11 @@ class _ActivityReplayState extends State<ActivityReplay>
     }
   }
 
-  void _toggleSatellite() {
-    setState(() => _satellite = !_satellite);
-  }
+  void _toggleSatellite() => setState(() => _satellite = !_satellite);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return SizedBox(
       width: double.infinity,
       height: widget.height,
@@ -204,6 +372,7 @@ class _ActivityReplayState extends State<ActivityReplay>
             ? widget.track.points.first
             : const LatLng(0, 0),
         initialZoom: 15,
+        maxZoom: 18,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.none,
         ),
@@ -212,8 +381,9 @@ class _ActivityReplayState extends State<ActivityReplay>
         TileLayer(
           urlTemplate: _satellite ? _esriUrl : _osmUrl,
           userAgentPackageName: 'com.rumo.mobile',
+          maxNativeZoom: 19,
+          tileProvider: _satellite ? _esriTileProvider : NetworkTileProvider(),
         ),
-        // Polyline restante (cinza) — o trajeto inteiro como fundo.
         PolylineLayer(
           polylines: [
             Polyline(
@@ -223,7 +393,6 @@ class _ActivityReplayState extends State<ActivityReplay>
             ),
           ],
         ),
-        // Polyline percorrida (colorida) — recortada até o progresso.
         if (snapshot.traveledPoints.length >= 2)
           PolylineLayer(
             polylines: [
@@ -234,7 +403,6 @@ class _ActivityReplayState extends State<ActivityReplay>
               ),
             ],
           ),
-        // Marcador animado.
         if (snapshot.currentPoint != null)
           MarkerLayer(
             markers: [
@@ -258,20 +426,6 @@ class _ActivityReplayState extends State<ActivityReplay>
               ),
             ],
           ),
-        // [Sessão 58] Atribuição completa (obrigatória por ToS).
-        // Um único `RichAttributionWidget` que troca o conteúdo conforme o
-        // modo OSM/Esri (recomendação registrada na S58: menos código
-        // duplicado, menos estado). Ele se posiciona sozinho no canto
-        // inferior direito (via Align interno) — não precisa de Positioned
-        // externo. `showFlutterMapAttribution: false` esconde o crédito
-        // padrão ao pacote flutter_map (não queremos).
-        //
-        // `onTap` (abrir a licença do provedor) fica de fora nesta etapa
-        // para não introduzir dependência nova (`url_launcher`) sem
-        // confirmar o pubspec.yaml. A atribuição em texto já cumpre o ToS
-        // (crédito visível, não necessariamente clicável). Se quiser o
-        // link, confirmar se `url_launcher` já está no pubspec e adicionar
-        // numa etapa seguinte.
         RichAttributionWidget(
           alignment: AttributionAlignment.bottomRight,
           showFlutterMapAttribution: false,
@@ -281,7 +435,6 @@ class _ActivityReplayState extends State<ActivityReplay>
             ),
           ],
         ),
-        // [Sessão 57] Botão de toggle OSM ↔ Satélite (topo direito).
         Positioned(
           top: 8,
           right: 8,
@@ -294,9 +447,7 @@ class _ActivityReplayState extends State<ActivityReplay>
                 _satellite ? Icons.map_outlined : Icons.satellite_alt,
                 color: Colors.white,
               ),
-              tooltip: _satellite
-                  ? 'Ver mapa (OSM)'
-                  : 'Ver satélite (Esri)',
+              tooltip: _satellite ? 'Ver mapa (OSM)' : 'Ver satélite (Esri)',
               onPressed: _toggleSatellite,
             ),
           ),
@@ -334,19 +485,13 @@ class _ActivityReplayState extends State<ActivityReplay>
                   tooltip: _isPlaying ? 'Pausar' : 'Reproduzir',
                 ),
                 Expanded(
-                  child: Slider(
-                    value: progress,
-                    onChanged: _onSliderChanged,
-                  ),
+                  child: Slider(value: progress, onChanged: _onSliderChanged),
                 ),
                 const SizedBox(width: 8),
                 _buildSpeedChips(theme),
               ],
             ),
             const SizedBox(height: 4),
-            // [Sessão 57] Rodapé com 3 métricas: tempo · pace/vel · distância.
-            // `spaceEvenly` distribui sem colar nas bordas (ajuste pedido
-            // pelo usuário: "muito na extremidade do lado direito e esquerdo").
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -373,7 +518,6 @@ class _ActivityReplayState extends State<ActivityReplay>
     );
   }
 
-  /// [Sessão 57] Pequeno widget de métrica (ícone + texto) para o rodapé.
   Widget _buildMetric(
     ThemeData theme, {
     required IconData icon,
@@ -408,11 +552,6 @@ class _ActivityReplayState extends State<ActivityReplay>
     );
   }
 
-  /// [Sessão 57] Tempo decorrido com fallback.
-  ///
-  /// 1. `totalDuration != null && > 0` → tempo real (`totalDuration * progresso`).
-  /// 2. Senão, `avgSpeedMps != null && > 0` → estima por distância percorrida.
-  /// 3. Senão → `—`.
   String _formatElapsed(_ReplaySnapshot snapshot) {
     final total = widget.totalDuration;
     if (total != null && total > Duration.zero) {
@@ -420,12 +559,9 @@ class _ActivityReplayState extends State<ActivityReplay>
       final h = elapsed.inHours;
       final m = elapsed.inMinutes.remainder(60);
       final s = elapsed.inSeconds.remainder(60);
-      if (h > 0) {
-        return '${h}h ${m.toString().padLeft(2, '0')}min';
-      }
+      if (h > 0) return '${h}h ${m.toString().padLeft(2, '0')}min';
       return '${m}min ${s.toString().padLeft(2, '0')}s';
     }
-
     final speed = widget.avgSpeedMps;
     if (speed != null && speed > 0) {
       final estimatedS = snapshot.traveledM / speed;
@@ -433,11 +569,9 @@ class _ActivityReplayState extends State<ActivityReplay>
       final s = (estimatedS % 60).round();
       return '~${m}min ${s.toString().padLeft(2, '0')}s';
     }
-
     return '—';
   }
 
-  /// [Sessão 57] Pace médio (se disponível) ou velocidade média.
   String _formatPaceOrSpeed() {
     final pace = widget.paceLabel;
     if (pace != null && pace.isNotEmpty) return pace;
@@ -453,7 +587,6 @@ class _ActivityReplayState extends State<ActivityReplay>
     return '${km.toStringAsFixed(2)} / ${(_totalDistanceM / 1000).toStringAsFixed(2)} km';
   }
 
-  /// Calcula o ponto atual e a polyline recortada para um progresso `t`.
   _ReplaySnapshot _buildSnapshot(double t) {
     final points = widget.track.points;
     if (points.isEmpty) {
@@ -474,7 +607,6 @@ class _ActivityReplayState extends State<ActivityReplay>
     }
 
     final targetDist = _totalDistanceM * t;
-    // Encontra o segmento atual.
     int i = 1;
     while (i < _cumulativeDistances.length &&
         _cumulativeDistances[i] < targetDist) {
@@ -502,10 +634,7 @@ class _ActivityReplayState extends State<ActivityReplay>
       a.longitude + (b.longitude - a.longitude) * localT,
     );
 
-    final traveled = <LatLng>[
-      for (int k = 0; k < i; k++) points[k],
-      interp,
-    ];
+    final traveled = <LatLng>[for (int k = 0; k < i; k++) points[k], interp];
 
     return _ReplaySnapshot(
       progress: t,
